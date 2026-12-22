@@ -1,0 +1,2066 @@
+export type LanguageCode = 'en' | 'id' | 'es' | 'ja';
+
+export const LANGUAGE_OPTIONS: ReadonlyArray<{ code: LanguageCode; label: string }> = [
+  { code: 'en', label: 'English' },
+  { code: 'id', label: 'Bahasa Indonesia' },
+  { code: 'es', label: 'Español' },
+  { code: 'ja', label: '日本語' },
+];
+
+export interface TranslationDict {
+  // Brand & Nav
+  navOverview: string;
+  navGames: string;
+  navPlanner: string;
+  navMemories: string;
+  navPhotobox: string;
+  navPlannerShort: string;
+  signIn: string;
+  roomLabel: string;
+  demoModeBadge: string;
+  exitDemo: string;
+  language: string;
+
+  // Login screen
+  loginTagline: string;
+  continueGoogle: string;
+  orJoinPartner: string;
+  roomCodeLabel: string;
+  roomCodePlaceholder: string;
+  roomCodeHelp: string;
+  joinRoom: string;
+  tryLiveDemo: string;
+  invalidRoomCode: string;
+  signInToJoinHint: string;
+
+  // Initial Setup screen (blank slate)
+  setupCreatorTitle: string;
+  setupCreatorSubtitle: string;
+  setupPartnerTitle: string;
+  setupPartnerSubtitle: string;
+  yourName: string;
+  yourBirthday: string;
+  relationshipTypeLabel: string;
+  relDating: string;
+  relAnniversary: string;
+  relWedding: string;
+  relCustom: string;
+  startDateLabel: string;
+  sharedDatesLockedNote: string;
+  finishSetup: string;
+  setupErrorName: string;
+  setupErrorDate: string;
+  waitingForPartner: string;
+  partnerBirthday: string;
+
+  // Dashboard / Overview
+  togetherSince: string;
+  daysTogether: string;
+  nextAnniversary: string;
+  nextWedding: string;
+  nextDating: string;
+  todayWord: string;
+  passedWord: string;
+  sharedGoals: string;
+  bestStreak: string;
+  dailyCheckIn: string;
+  quickMoodSubtitle: string;
+  thinkingOfYou: string;
+  nudgeSent: string;
+  nudgeMessage: string;
+  currentMood: string;
+  moods: Record<'Happy' | 'Grateful' | 'Cozy' | 'Excited' | 'Tired' | 'Missing You', string>;
+  pinnedLoveNote: string;
+  loveNotePlaceholder: string;
+  pinNote: string;
+  notePinned: string;
+  signedBy: string;
+  yourRoomCode: string;
+  copyCode: string;
+  copied: string;
+  nextDate: string;
+  upcomingMilestone: string;
+  memoryWall: string;
+  keepsakes: string;
+  openDatePlanner: string;
+  manageCountdowns: string;
+  browseMemories: string;
+  openPhotobox: string;
+  playGames: string;
+  knowMe: string;
+  showFavorites: string;
+  hideFavorites: string;
+  editFavorites: string;
+  cancel: string;
+  saveFavorites: string;
+  prefCoffee: string;
+  prefMeal: string;
+  prefScent: string;
+  prefAllergies: string;
+  prefSizes: string;
+  prefWishlist: string;
+  emptyNone: string;
+  emptyAddFirstDate: string;
+  emptyAddFirstMemory: string;
+  emptyAddFirstMilestone: string;
+  notSetYet: string;
+
+  // Games
+  gamesTitle: string;
+  soundOn: string;
+  soundOff: string;
+  scoreboard: string;
+  heartsLabel: string;
+  starsLabel: string;
+  gameWyr: string;
+  gameWyrSub: string;
+  gameMemory: string;
+  gameMemorySub: string;
+  gameTtt: string;
+  gameTttSub: string;
+  gameQuestions: string;
+  gameQuestionsSub: string;
+  gameMonopoly: string;
+  gameMonopolySub: string;
+  gameSnakes: string;
+  gameSnakesSub: string;
+  gameUno: string;
+  gameUnoSub: string;
+  rollDice: string;
+  buyProperty: string;
+  skipBuy: string;
+  endTurn: string;
+  newGame: string;
+  restart: string;
+  playAgain: string;
+  turnLabel: string;
+  winsLabel: string;
+  twoPlayers: string;
+  vsBot: string;
+  botName: string;
+  movesLabel: string;
+  tieGame: string;
+  friendlyDraw: string;
+
+  // WYR / Question Deck
+  wyrWhichOne: string;
+  wyrOption: string;
+  wyrSecretTurn: string;
+  wyrPassTurn: string;
+  wyrExactMatch: string;
+  wyrDifferent: string;
+  wyrBoth: string;
+  wyrPickedBy: string;
+  wyrTapLock: string;
+  wyrHiddenHint: string;
+  wyrMatchMsg: string;
+  wyrDebateMsg: string;
+  wyrNextPrompt: string;
+  wyrPromptOf: string;
+  qAll: string;
+  qRomantic: string;
+  qFun: string;
+  qDeep: string;
+  qFuture: string;
+  qCardOf: string;
+  qFollowUp: string;
+  qTapFollowUp: string;
+  qFollowUpBody: string;
+  qShuffle: string;
+  qNextCard: string;
+  memoryLabels: Record<'coffee' | 'compass' | 'camera' | 'music' | 'moon' | 'utensils', string>;
+
+  // Monopoly & Snakes & UNO
+  roundLabel: string;
+  propsLabel: string;
+  netWorthLabel: string;
+  monopolyStartMsg: string;
+  monopolySpace: Record<string, string>;
+  monopolyCard: Record<string, string>;
+  monopolyRolled: string;
+  monopolyBuyOffer: string;
+  monopolyCantAfford: string;
+  monopolyPaidRent: string;
+  monopolyOwnSpot: string;
+  monopolyPaidTax: string;
+  monopolyBought: string;
+  monopolyPassed: string;
+  monopolyWinBankrupt: string;
+  monopolyWinMajority: string;
+  monopolyWinNetWorth: string;
+  snakesStartMsg: string;
+  snakesRolled: string;
+  snakesLadder: string;
+  snakesSnake: string;
+  snakesWin: string;
+  unoDrawCard: string;
+  unoPassTurn: string;
+  unoChooseColor: string;
+  unoCardsLeft: string;
+  unoPassDevice: string;
+  unoRevealHand: string;
+  unoShout: string;
+  unoStartMsg: string;
+  unoPlayed: string;
+  unoSkipped: string;
+  unoDrew2: string;
+  unoDrew4: string;
+  unoDrew: string;
+  unoPassed: string;
+  unoWins: string;
+  unoColorRed: string;
+  unoColorYellow: string;
+  unoColorGreen: string;
+  unoColorBlue: string;
+
+  // Planner
+  plannerTitle: string;
+  plannerSubtitle: string;
+  tabDates: string;
+  tabGoals: string;
+  tabActivities: string;
+  tabMilestones: string;
+  filterAllVibes: string;
+  filterAnyBudget: string;
+  vibeCozy: string;
+  vibeOutdoors: string;
+  vibeFoodie: string;
+  vibeCreative: string;
+  vibeAdventure: string;
+  budgetFree: string;
+  statusIdea: string;
+  statusPlanned: string;
+  statusCompleted: string;
+  pickDateForUs: string;
+  tonightsPick: string;
+  scheduleToday: string;
+  noDatesYet: string;
+  addDateHeading: string;
+  fieldTitle: string;
+  dateTitlePh: string;
+  fieldVibe: string;
+  fieldBudget: string;
+  fieldLocationOpt: string;
+  dateLocPh: string;
+  fieldPlannedDateOpt: string;
+  saveDateBtn: string;
+  errDateTitle: string;
+  allFilter: string;
+  catTravel: string;
+  catHome: string;
+  catFinance: string;
+  catWellness: string;
+  catFun: string;
+  overallLabel: string;
+  noGoalsYet: string;
+  targetLabel: string;
+  addGoalHeading: string;
+  goalTitlePh: string;
+  fieldCategory: string;
+  fieldOwner: string;
+  ownerBoth: string;
+  fieldTargetDateOpt: string;
+  addGoalBtn: string;
+  errGoalTitle: string;
+  noActivitiesYet: string;
+  cadenceDaily: string;
+  cadenceWeekly: string;
+  addRitualHeading: string;
+  actNameLabel: string;
+  actNamePh: string;
+  fieldCadence: string;
+  addActBtn: string;
+  errActTitle: string;
+  noMilestonesYet: string;
+  catAnniversary: string;
+  catTrip: string;
+  catBirthday: string;
+  catMilestone: string;
+  repeatsYearly: string;
+  addCountdownHeading: string;
+  msTitlePh: string;
+  fieldDate: string;
+  repeatYearlyCheck: string;
+  fieldNoteOpt: string;
+  msNotePh: string;
+  saveCountdownBtn: string;
+  errMsTitle: string;
+  errMsDate: string;
+
+  // Memories
+  memoriesTitle: string;
+  memoriesSubtitle: string;
+  addMemory: string;
+  filterFavorites: string;
+  tagDate: string;
+  tagTravel: string;
+  tagEveryday: string;
+  tagPhotobox: string;
+  tagMilestone: string;
+  noMemoriesYet: string;
+  noMemoriesSub: string;
+  favorite: string;
+  favorited: string;
+  saveAsFavorite: string;
+  addMemoryHeading: string;
+  uploadPhotoLabel: string;
+  orPickSample: string;
+  memTitlePh: string;
+  fieldTag: string;
+  fieldLocation: string;
+  memLocPh: string;
+  fieldCaption: string;
+  memCaptionPh: string;
+  saveMemoryBtn: string;
+  errMemTitle: string;
+  errMemImage: string;
+  errMemTooBig: string;
+  errMemInvalid: string;
+
+  // Photobox
+  photoboxTitle: string;
+  photoboxReadyMsg: string;
+  photoboxNoCamMsg: string;
+  photoboxCamLiveMsg: string;
+  photoboxCamSkipMsg: string;
+  photoboxCamPausedMsg: string;
+  enableWebcam: string;
+  pauseCamera: string;
+  liveWebcamBadge: string;
+  studioReelBadge: string;
+  frameLabel: string;
+  shoot4Frames: string;
+  instantStrip: string;
+  snap1: string;
+  clearBtn: string;
+  layoutLabel: string;
+  layoutStrip: string;
+  layoutGrid: string;
+  stripCaptionLabel: string;
+  filmFilterLabel: string;
+  paperFrameLabel: string;
+  saveToWall: string;
+  downloadJpg: string;
+  savedToWallToast: string;
+  filterOriginal: string;
+  filterWarm: string;
+  filterBw: string;
+  filterRose: string;
+  filterVintage: string;
+  frameWhite: string;
+  frameObsidian: string;
+  frameBlush: string;
+  frameSage: string;
+
+  // Room modal
+  roomSettingsTitle: string;
+  roomModalSubLocal: string;
+  roomModalSubCloud: string;
+  joinDifferentRoom: string;
+  partnerAName: string;
+  partnerBName: string;
+  partnerOnlySelfHint: string;
+  partnerLocksTheirName: string;
+  anniversaryDate: string;
+  saveRoomDetails: string;
+  signOut: string;
+  saved: string;
+  errEnterYourName: string;
+  errPickValidDate: string;
+  setupStepBasics: string;
+  setupStepFavorites: string;
+  setupFavTitle: string;
+  setupFavSubtitle: string;
+  setupNextBtn: string;
+  setupBackBtn: string;
+  setupSkipFavBtn: string;
+  prefOnlySelfHint: string;
+  resetRoomTitle: string;
+  resetRoomHint: string;
+  resetRoomBtn: string;
+  resetRoomConfirm: string;
+  resetRoomDone: string;
+  birthdaysTitle: string;
+  editDates: string;
+  birthdayMissingHint: string;
+}
+
+const en: TranslationDict = {
+  navOverview: 'Dashboard',
+  navGames: 'Games',
+  navPlanner: 'Planner',
+  navMemories: 'Memories',
+  navPhotobox: 'Photobox',
+  navPlannerShort: 'Planner',
+  signIn: 'Sign in',
+  roomLabel: 'Room',
+  demoModeBadge: 'Live demo',
+  exitDemo: 'Exit demo',
+  language: 'Language',
+
+  loginTagline: 'A calm, private space for two.',
+  continueGoogle: 'Continue with Google',
+  orJoinPartner: 'Or enter a partner room code',
+  roomCodeLabel: 'Room code',
+  roomCodePlaceholder: 'KND-XXXXXX',
+  roomCodeHelp: 'Paste the code shared from your partner’s Room settings.',
+  joinRoom: 'Join room',
+  tryLiveDemo: 'Try live demo',
+  invalidRoomCode: 'Enter a valid room code (at least 6 letters or numbers).',
+  signInToJoinHint: 'Sign in with Google first — we’ll join this room automatically.',
+
+  setupCreatorTitle: 'Set up your space',
+  setupCreatorSubtitle: 'Start with a clean slate. Only enter your details and your shared milestone date.',
+  setupPartnerTitle: 'Welcome to the room',
+  setupPartnerSubtitle: 'Your shared date is already set. Just add your own name and birthday.',
+  yourName: 'Your name',
+  yourBirthday: 'Your birthday',
+  relationshipTypeLabel: 'Milestone type',
+  relDating: 'Dating start',
+  relAnniversary: 'Anniversary',
+  relWedding: 'Wedding date',
+  relCustom: 'Special date',
+  startDateLabel: 'Starting date',
+  sharedDatesLockedNote: 'Already configured by your partner',
+  finishSetup: 'Save and continue',
+  setupErrorName: 'Please enter your name.',
+  setupErrorDate: 'Please pick a valid date.',
+  waitingForPartner: 'Waiting for partner',
+  partnerBirthday: 'Partner birthday',
+
+  togetherSince: 'Together since',
+  daysTogether: 'Days together',
+  nextAnniversary: 'Next anniversary',
+  nextWedding: 'Next wedding anniv.',
+  nextDating: 'Next dating anniv.',
+  todayWord: 'Today',
+  passedWord: 'Passed',
+  sharedGoals: 'Shared goals',
+  bestStreak: 'Best streak',
+  dailyCheckIn: 'Daily check-in',
+  quickMoodSubtitle: 'Share how you feel and leave a short note.',
+  thinkingOfYou: 'Thinking of you',
+  nudgeSent: 'Nudge sent',
+  nudgeMessage: 'sent a quick thinking-of-you nudge.',
+  currentMood: 'Mood',
+  moods: {
+    Happy: 'Happy',
+    Grateful: 'Grateful',
+    Cozy: 'Cozy',
+    Excited: 'Excited',
+    Tired: 'Tired',
+    'Missing You': 'Missing you',
+  },
+  pinnedLoveNote: 'Pinned love note',
+  loveNotePlaceholder: 'Write a short note for your partner…',
+  pinNote: 'Save note',
+  notePinned: 'Saved for both of you',
+  signedBy: 'From',
+  yourRoomCode: 'Partner room code',
+  copyCode: 'Copy',
+  copied: 'Copied',
+  nextDate: 'Next date',
+  upcomingMilestone: 'Next countdown',
+  memoryWall: 'Memories',
+  keepsakes: 'saved',
+  openDatePlanner: 'Open planner',
+  manageCountdowns: 'View countdowns',
+  browseMemories: 'Open wall',
+  openPhotobox: 'Photobox',
+  playGames: 'Play games',
+  knowMe: 'Know me favorites',
+  showFavorites: 'Show favorites sheet',
+  hideFavorites: 'Hide favorites sheet',
+  editFavorites: 'Edit',
+  cancel: 'Cancel',
+  saveFavorites: 'Save',
+  prefCoffee: 'Coffee',
+  prefMeal: 'Meal',
+  prefScent: 'Scent',
+  prefAllergies: 'Allergies',
+  prefSizes: 'Sizes',
+  prefWishlist: 'Wishlist',
+  emptyNone: '—',
+  emptyAddFirstDate: 'No dates planned yet',
+  emptyAddFirstMemory: 'No photos yet',
+  emptyAddFirstMilestone: 'No countdowns yet',
+  notSetYet: 'Not set',
+
+  gamesTitle: 'Couple games',
+  soundOn: 'Sound on',
+  soundOff: 'Sound off',
+  scoreboard: 'Scoreboard',
+  heartsLabel: 'Hearts',
+  starsLabel: 'Stars',
+  gameWyr: 'This or That',
+  gameWyrSub: 'Pick secretly, then reveal your match.',
+  gameMemory: 'Memory Match',
+  gameMemorySub: 'Flip twelve keepsake tiles in pairs.',
+  gameTtt: 'Hearts & Stars',
+  gameTttSub: 'Pass-and-play or challenge the bot.',
+  gameQuestions: 'Questions',
+  gameQuestionsSub: 'Conversation cards for slow evenings.',
+  gameMonopoly: 'Monopoly',
+  gameMonopolySub: 'Own 5 date spots, bankrupt your rival, or lead after 16 turns.',
+  gameSnakes: 'Snakes & Ladders',
+  gameSnakesSub: 'Race to tile 64 — climb ladders, watch out for snakes.',
+  gameUno: 'UNO',
+  gameUnoSub: 'Match color or number, use action cards, and empty your hand first.',
+  rollDice: 'Roll dice',
+  buyProperty: 'Buy',
+  skipBuy: 'Pass',
+  endTurn: 'End turn',
+  newGame: 'New game',
+  restart: 'Restart',
+  playAgain: 'Play again',
+  turnLabel: 'Turn',
+  winsLabel: 'wins',
+  twoPlayers: 'Two players',
+  vsBot: 'vs Bot',
+  botName: 'Bot',
+  movesLabel: 'Moves',
+  tieGame: "It's a tie!",
+  friendlyDraw: 'Friendly draw',
+
+  wyrWhichOne: 'Which one would you pick together?',
+  wyrOption: 'Option',
+  wyrSecretTurn: 'turn (secret)',
+  wyrPassTurn: 'turn (pass device)',
+  wyrExactMatch: 'Exact match',
+  wyrDifferent: 'Different picks',
+  wyrBoth: 'Both',
+  wyrPickedBy: 'Picked by',
+  wyrTapLock: 'Tap to lock pick',
+  wyrHiddenHint: 'Choices stay hidden until both partners tap.',
+  wyrMatchMsg: 'You are on the exact same wavelength.',
+  wyrDebateMsg: 'Fun debate starter for tonight.',
+  wyrNextPrompt: 'Next prompt',
+  wyrPromptOf: 'Prompt',
+  qAll: 'All',
+  qRomantic: 'Romantic',
+  qFun: 'Fun',
+  qDeep: 'Deep',
+  qFuture: 'Future',
+  qCardOf: 'Card',
+  qFollowUp: 'Follow-up prompt',
+  qTapFollowUp: 'Tap card for a follow-up',
+  qFollowUpBody: 'Take turns answering for 60 seconds each — no interruptions, then name one thing you appreciated.',
+  qShuffle: 'Shuffle',
+  qNextCard: 'Next card',
+  memoryLabels: {
+    coffee: 'Morning Coffee',
+    compass: 'Road Trip',
+    camera: 'Film Roll',
+    music: 'Slow Dance',
+    moon: 'Night Walk',
+    utensils: 'Pasta Night',
+  },
+
+  roundLabel: 'Turn',
+  propsLabel: 'Spots',
+  netWorthLabel: 'Worth',
+  monopolyStartMsg: 'Roll the dice. First to 5 spots or highest worth at turn 16 wins.',
+  monopolySpace: {
+    start: 'Start',
+    bakery: 'Bakery',
+    loveNote: 'Love Note',
+    cafe: 'Cafe',
+    break: 'Break',
+    bookshop: 'Bookshop',
+    pottery: 'Pottery',
+    tax: 'Dinner Bill',
+    movie: 'Movie',
+    market: 'Market',
+    jazz: 'Jazz Bar',
+    coffee: 'Coffee',
+    beach: 'Beach',
+    kyoto: 'Kyoto',
+  },
+  monopolyCard: {
+    jacket: 'Found $100 in your jacket!',
+    bouquet: 'Surprise bouquet (-$80).',
+    trivia: 'Won trivia night (+$90).',
+    gelato: 'Late-night gelato (-$60).',
+    cashback: 'Date cashback (+$70).',
+  },
+  monopolyRolled: 'rolled',
+  monopolyBuyOffer: 'Available to buy for',
+  monopolyCantAfford: 'Not enough cash',
+  monopolyPaidRent: 'paid rent to',
+  monopolyOwnSpot: 'Your own spot!',
+  monopolyPaidTax: 'paid bill',
+  monopolyBought: 'bought',
+  monopolyPassed: 'passed on',
+  monopolyWinBankrupt: 'went bankrupt — winner:',
+  monopolyWinMajority: 'claimed 5 spots and wins!',
+  monopolyWinNetWorth: 'Turn 16 done! Top net worth wins:',
+  snakesStartMsg: 'First to tile 64 wins.',
+  snakesRolled: 'rolled',
+  snakesLadder: 'climbed ladder',
+  snakesSnake: 'slid down snake',
+  snakesWin: 'reached 64 and wins!',
+  unoDrawCard: 'Draw card',
+  unoPassTurn: 'Pass',
+  unoChooseColor: 'Choose a color',
+  unoCardsLeft: 'cards',
+  unoPassDevice: 'Pass device to',
+  unoRevealHand: 'Show my hand',
+  unoShout: 'UNO!',
+  unoStartMsg: 'Match the color or number to play.',
+  unoPlayed: 'played',
+  unoSkipped: 'played action — goes again!',
+  unoDrew2: 'played +2! Opponent draws 2.',
+  unoDrew4: 'played Wild +4! Opponent draws 4.',
+  unoDrew: 'drew a card.',
+  unoPassed: 'passed.',
+  unoWins: 'emptied their hand and wins!',
+  unoColorRed: 'Red',
+  unoColorYellow: 'Yellow',
+  unoColorGreen: 'Green',
+  unoColorBlue: 'Blue',
+
+  plannerTitle: 'Dates, goals & rituals',
+  plannerSubtitle: 'Plan nights out, track shared milestones, and keep daily streaks going together.',
+  tabDates: 'Dates',
+  tabGoals: 'Goals',
+  tabActivities: 'Activities',
+  tabMilestones: 'Countdowns',
+  filterAllVibes: 'All vibes',
+  filterAnyBudget: 'Any budget',
+  vibeCozy: 'Cozy',
+  vibeOutdoors: 'Outdoors',
+  vibeFoodie: 'Foodie',
+  vibeCreative: 'Creative',
+  vibeAdventure: 'Adventure',
+  budgetFree: 'Free',
+  statusIdea: 'Idea',
+  statusPlanned: 'Planned',
+  statusCompleted: 'Completed',
+  pickDateForUs: 'Pick a date for us',
+  tonightsPick: "Tonight's pick",
+  scheduleToday: 'Schedule today',
+  noDatesYet: 'No date ideas match yet. Add one on the right.',
+  addDateHeading: 'Add a date idea',
+  fieldTitle: 'Title',
+  dateTitlePh: 'e.g. Rooftop jazz & desserts',
+  fieldVibe: 'Vibe',
+  fieldBudget: 'Budget',
+  fieldLocationOpt: 'Location (optional)',
+  dateLocPh: 'Neighborhood or venue',
+  fieldPlannedDateOpt: 'Planned date (optional)',
+  saveDateBtn: 'Save date idea',
+  errDateTitle: 'Please enter a date idea title.',
+  allFilter: 'All',
+  catTravel: 'Travel',
+  catHome: 'Home',
+  catFinance: 'Finance',
+  catWellness: 'Wellness',
+  catFun: 'Fun',
+  overallLabel: 'Overall',
+  noGoalsYet: 'No goals in this category yet.',
+  targetLabel: 'Target',
+  addGoalHeading: 'Add a shared goal',
+  goalTitlePh: 'e.g. Build our balcony herb garden',
+  fieldCategory: 'Category',
+  fieldOwner: 'Owner',
+  ownerBoth: 'Both',
+  fieldTargetDateOpt: 'Target date (optional)',
+  addGoalBtn: 'Add goal',
+  errGoalTitle: 'Please enter a goal title.',
+  noActivitiesYet: 'No shared habits yet.',
+  cadenceDaily: 'Daily',
+  cadenceWeekly: 'Weekly',
+  addRitualHeading: 'Add a ritual',
+  actNameLabel: 'Activity name',
+  actNamePh: 'e.g. Morning stretch for 10 min',
+  fieldCadence: 'Cadence',
+  addActBtn: 'Add activity',
+  errActTitle: 'Please enter an activity name.',
+  noMilestonesYet: 'No countdowns yet. Add your first milestone.',
+  catAnniversary: 'Anniversary',
+  catTrip: 'Trip',
+  catBirthday: 'Birthday',
+  catMilestone: 'Milestone',
+  repeatsYearly: 'Repeats yearly',
+  addCountdownHeading: 'Add a countdown',
+  msTitlePh: 'e.g. Summer coast road trip',
+  fieldDate: 'Date',
+  repeatYearlyCheck: 'Repeat every year',
+  fieldNoteOpt: 'Note (optional)',
+  msNotePh: 'Short memory or plan note',
+  saveCountdownBtn: 'Save countdown',
+  errMsTitle: 'Please enter a milestone title.',
+  errMsDate: 'Please choose a valid date.',
+
+  memoriesTitle: 'Photo memory wall',
+  memoriesSubtitle: 'A quiet gallery of moments, trips, and saved photobox strips.',
+  addMemory: 'Add memory',
+  filterFavorites: 'Favorites',
+  tagDate: 'Dates',
+  tagTravel: 'Travel',
+  tagEveryday: 'Everyday',
+  tagPhotobox: 'Photobox',
+  tagMilestone: 'Milestones',
+  noMemoriesYet: 'No memories here yet',
+  noMemoriesSub: 'Switch filters or upload your first photo.',
+  favorite: 'Favorite',
+  favorited: 'Favorited',
+  saveAsFavorite: 'Save as favorite',
+  addMemoryHeading: 'Add to memory wall',
+  uploadPhotoLabel: 'Upload photo (auto-compressed)',
+  orPickSample: 'Or pick sample:',
+  memTitlePh: 'e.g. Sunday bookstore stroll',
+  fieldTag: 'Tag',
+  fieldLocation: 'Location',
+  memLocPh: 'Where was this taken?',
+  fieldCaption: 'Caption',
+  memCaptionPh: 'Write a short note behind this moment…',
+  saveMemoryBtn: 'Save memory',
+  errMemTitle: 'Please add a memory title.',
+  errMemImage: 'Please upload a photo or pick a sample frame.',
+  errMemTooBig: 'Please choose a smaller image.',
+  errMemInvalid: 'Could not load that image file.',
+
+  photoboxTitle: 'Digital photobox',
+  photoboxReadyMsg: 'Studio reel ready. Enable webcam or shoot with sample film.',
+  photoboxNoCamMsg: 'Camera API unavailable — Studio Reel mode is ready.',
+  photoboxCamLiveMsg: 'Live camera connected. Strike a pose and shoot 4 frames.',
+  photoboxCamSkipMsg: 'Camera permission skipped — Studio Reel mode is ready.',
+  photoboxCamPausedMsg: 'Camera paused. Re-enable anytime or use Studio Reel.',
+  enableWebcam: 'Enable webcam',
+  pauseCamera: 'Pause camera',
+  liveWebcamBadge: 'Live webcam',
+  studioReelBadge: 'Studio reel preview',
+  frameLabel: 'Frame',
+  shoot4Frames: 'Shoot 4-frame sequence',
+  instantStrip: 'Instant strip',
+  snap1: 'Snap 1',
+  clearBtn: 'Clear',
+  layoutLabel: 'Layout',
+  layoutStrip: '4-Frame Strip',
+  layoutGrid: '2×2 Grid',
+  stripCaptionLabel: 'Strip caption',
+  filmFilterLabel: 'Film filter',
+  paperFrameLabel: 'Paper frame',
+  saveToWall: 'Save to memory wall',
+  downloadJpg: 'Download JPG',
+  savedToWallToast: 'Strip saved to your photo memory wall.',
+  filterOriginal: 'Original',
+  filterWarm: 'Warm Film',
+  filterBw: 'B&W Classic',
+  filterRose: 'Soft Rose',
+  filterVintage: 'Vintage',
+  frameWhite: 'Classic White',
+  frameObsidian: 'Obsidian',
+  frameBlush: 'Blush Linen',
+  frameSage: 'Sage',
+
+  roomSettingsTitle: 'Room & settings',
+  roomModalSubLocal: 'Running in live demo mode. Sign in to sync across devices.',
+  roomModalSubCloud: 'Synced to Cloud Firestore as',
+  joinDifferentRoom: 'Join another room by code',
+  partnerAName: 'Partner A name',
+  partnerBName: 'Partner B name',
+  partnerOnlySelfHint: 'You can only edit your own name.',
+  partnerLocksTheirName: 'Your partner edits their own name.',
+  anniversaryDate: 'Shared milestone date',
+  saveRoomDetails: 'Save details',
+  signOut: 'Sign out',
+  saved: 'Saved',
+  errEnterYourName: 'Please enter your name.',
+  errPickValidDate: 'Please pick a valid date.',
+  setupStepBasics: 'Basics',
+  setupStepFavorites: 'Your favorites',
+  setupFavTitle: 'Know me favorites',
+  setupFavSubtitle: 'Optional — share a few little details so your partner always remembers.',
+  setupNextBtn: 'Next: Favorites',
+  setupBackBtn: 'Back',
+  setupSkipFavBtn: 'Skip & finish',
+  prefOnlySelfHint: 'Your partner fills in their own favorites.',
+  resetRoomTitle: 'Reset room',
+  resetRoomHint: 'Clear all dates, goals, habits, milestones, memories, notes, and game scores back to a clean slate.',
+  resetRoomBtn: 'Clear room data',
+  resetRoomConfirm: 'Confirm clear all',
+  resetRoomDone: 'Room cleared.',
+  birthdaysTitle: 'Birthdays',
+  editDates: 'Edit dates',
+  birthdayMissingHint: 'Set in Room settings',
+};
+
+const id: TranslationDict = {
+  navOverview: 'Beranda',
+  navGames: 'Permainan',
+  navPlanner: 'Rencana',
+  navMemories: 'Kenangan',
+  navPhotobox: 'Photobox',
+  navPlannerShort: 'Rencana',
+  signIn: 'Masuk',
+  roomLabel: 'Ruang',
+  demoModeBadge: 'Demo langsung',
+  exitDemo: 'Keluar demo',
+  language: 'Bahasa',
+
+  loginTagline: 'Ruang pribadi yang hangat untuk berdua.',
+  continueGoogle: 'Masuk dengan Google',
+  orJoinPartner: 'Atau masukkan kode ruang pasangan',
+  roomCodeLabel: 'Kode ruang',
+  roomCodePlaceholder: 'KND-XXXXXX',
+  roomCodeHelp: 'Masukkan kode yang dibagikan dari pengaturan Ruang pasanganmu.',
+  joinRoom: 'Gabung',
+  tryLiveDemo: 'Coba demo langsung',
+  invalidRoomCode: 'Masukkan kode ruang yang valid (minimal 6 huruf atau angka).',
+  signInToJoinHint: 'Silakan masuk dengan Google dulu — kami akan otomatis menggabungkan ke ruang ini.',
+
+  setupCreatorTitle: 'Atur ruang kalian',
+  setupCreatorSubtitle: 'Mulai dari lembar kosong. Cukup isi data dirimu dan tanggal spesial bersama.',
+  setupPartnerTitle: 'Selamat datang di ruang',
+  setupPartnerSubtitle: 'Tanggal bersama sudah diatur pasanganmu. Kamu cukup mengisi nama dan tanggal lahirmu.',
+  yourName: 'Namamu',
+  yourBirthday: 'Tanggal lahirmu',
+  relationshipTypeLabel: 'Jenis momen',
+  relDating: 'Mulai pacaran',
+  relAnniversary: 'Hari jadi',
+  relWedding: 'Tanggal pernikahan',
+  relCustom: 'Tanggal spesial',
+  startDateLabel: 'Tanggal mulai',
+  sharedDatesLockedNote: 'Sudah diatur oleh pasanganmu',
+  finishSetup: 'Simpan dan lanjutkan',
+  setupErrorName: 'Silakan masukkan namamu.',
+  setupErrorDate: 'Silakan pilih tanggal yang valid.',
+  waitingForPartner: 'Menunggu pasangan',
+  partnerBirthday: 'Ulang tahun pasangan',
+
+  togetherSince: 'Bersama sejak',
+  daysTogether: 'Hari bersama',
+  nextAnniversary: 'Hari jadi berikutnya',
+  nextWedding: 'Anniv. pernikahan',
+  nextDating: 'Anniv. pacaran',
+  todayWord: 'Hari ini',
+  passedWord: 'Lewat',
+  sharedGoals: 'Target bersama',
+  bestStreak: 'Rekor beruntun',
+  dailyCheckIn: 'Sapaan harian',
+  quickMoodSubtitle: 'Bagikan suasana hati dan catatan singkat hari ini.',
+  thinkingOfYou: 'Kangen kamu',
+  nudgeSent: 'Sapaan terkirim',
+  nudgeMessage: 'mengirim sapaan singkat untukmu.',
+  currentMood: 'Suasana hati',
+  moods: {
+    Happy: 'Senang',
+    Grateful: 'Bersyukur',
+    Cozy: 'Nyaman',
+    Excited: 'Bersemangat',
+    Tired: 'Lelah',
+    'Missing You': 'Rindu kamu',
+  },
+  pinnedLoveNote: 'Catatan cinta tersemat',
+  loveNotePlaceholder: 'Tulis catatan singkat untuk pasanganmu…',
+  pinNote: 'Simpan catatan',
+  notePinned: 'Tersimpan untuk berdua',
+  signedBy: 'Dari',
+  yourRoomCode: 'Kode ruang pasangan',
+  copyCode: 'Salin',
+  copied: 'Disalin',
+  nextDate: 'Kencan berikutnya',
+  upcomingMilestone: 'Hitung mundur terdekat',
+  memoryWall: 'Kenangan',
+  keepsakes: 'tersimpan',
+  openDatePlanner: 'Buka rencana',
+  manageCountdowns: 'Lihat hitung mundur',
+  browseMemories: 'Buka galeri',
+  openPhotobox: 'Photobox',
+  playGames: 'Main bersama',
+  knowMe: 'Favorit pasangan',
+  showFavorites: 'Tampilkan daftar favorit',
+  hideFavorites: 'Sembunyikan daftar favorit',
+  editFavorites: 'Ubah',
+  cancel: 'Batal',
+  saveFavorites: 'Simpan',
+  prefCoffee: 'Kopi',
+  prefMeal: 'Makanan',
+  prefScent: 'Aroma',
+  prefAllergies: 'Alergi',
+  prefSizes: 'Ukuran',
+  prefWishlist: 'Daftar ingin',
+  emptyNone: '—',
+  emptyAddFirstDate: 'Belum ada rencana kencan',
+  emptyAddFirstMemory: 'Belum ada foto',
+  emptyAddFirstMilestone: 'Belum ada hitung mundur',
+  notSetYet: 'Belum diatur',
+
+  gamesTitle: 'Permainan pasangan',
+  soundOn: 'Suara aktif',
+  soundOff: 'Suara mati',
+  scoreboard: 'Papan skor',
+  heartsLabel: 'Hati',
+  starsLabel: 'Bintang',
+  gameWyr: 'Pilih Mana',
+  gameWyrSub: 'Pilih diam-diam, lalu lihat apakah kalian cocok.',
+  gameMemory: 'Cocokkan Kartu',
+  gameMemorySub: 'Buka dua belas kartu kenangan secara berpasangan.',
+  gameTtt: 'Hati & Bintang',
+  gameTttSub: 'Main bergantian atau tantang bot.',
+  gameQuestions: 'Kartu Pertanyaan',
+  gameQuestionsSub: 'Kartu obrolan seru untuk malam santai.',
+  gameMonopoly: 'Monopoli',
+  gameMonopolySub: 'Kuasai 5 tempat, buat lawan bangkrut, atau unggul di giliran ke-16.',
+  gameSnakes: 'Ular Tangga',
+  gameSnakesSub: 'Lomba ke petak 64 — naik tangga, hindari ular.',
+  gameUno: 'UNO',
+  gameUnoSub: 'Cocokkan warna atau angka, pakai kartu aksi, dan habiskan kartumu lebih dulu.',
+  rollDice: 'Lempar dadu',
+  buyProperty: 'Beli',
+  skipBuy: 'Lewati',
+  endTurn: 'Akhiri giliran',
+  newGame: 'Mulai ulang',
+  restart: 'Ulangi',
+  playAgain: 'Main lagi',
+  turnLabel: 'Giliran',
+  winsLabel: 'menang',
+  twoPlayers: 'Dua pemain',
+  vsBot: 'vs Bot',
+  botName: 'Bot',
+  movesLabel: 'Langkah',
+  tieGame: 'Seri!',
+  friendlyDraw: 'Hasil seri',
+
+  wyrWhichOne: 'Mana yang akan kalian pilih bersama?',
+  wyrOption: 'Pilihan',
+  wyrSecretTurn: '— giliran (rahasia)',
+  wyrPassTurn: '— giliran (oper perangkat)',
+  wyrExactMatch: 'Sama persis!',
+  wyrDifferent: 'Pilihan berbeda',
+  wyrBoth: 'Keduanya',
+  wyrPickedBy: 'Dipilih oleh',
+  wyrTapLock: 'Ketuk untuk mengunci',
+  wyrHiddenHint: 'Pilihan tetap tersembunyi sampai keduanya memilih.',
+  wyrMatchMsg: 'Kalian sehati sekali!',
+  wyrDebateMsg: 'Bahan obrolan seru malam ini.',
+  wyrNextPrompt: 'Pertanyaan berikutnya',
+  wyrPromptOf: 'Pertanyaan',
+  qAll: 'Semua',
+  qRomantic: 'Romantis',
+  qFun: 'Seru',
+  qDeep: 'Mendalam',
+  qFuture: 'Masa depan',
+  qCardOf: 'Kartu',
+  qFollowUp: 'Pertanyaan lanjutan',
+  qTapFollowUp: 'Ketuk kartu untuk lanjutan',
+  qFollowUpBody: 'Bergantian menjawab masing-masing 60 detik tanpa menyela, lalu sebutkan satu hal yang kalian hargai.',
+  qShuffle: 'Acak',
+  qNextCard: 'Kartu berikutnya',
+  memoryLabels: {
+    coffee: 'Kopi Pagi',
+    compass: 'Jalan-jalan',
+    camera: 'Roll Film',
+    music: 'Dansa Pelan',
+    moon: 'Jalan Malam',
+    utensils: 'Malam Pasta',
+  },
+
+  roundLabel: 'Giliran',
+  propsLabel: 'Tempat',
+  netWorthLabel: 'Total',
+  monopolyStartMsg: 'Lempar dadu. Menang dengan 5 tempat atau nilai tertinggi di giliran ke-16.',
+  monopolySpace: {
+    start: 'Mulai',
+    bakery: 'Toko Roti',
+    loveNote: 'Catatan',
+    cafe: 'Kafe',
+    break: 'Istirahat',
+    bookshop: 'Toko Buku',
+    pottery: 'Tembikar',
+    tax: 'Tagihan',
+    movie: 'Bioskop',
+    market: 'Pasar Malam',
+    jazz: 'Bar Jazz',
+    coffee: 'Kedai Kopi',
+    beach: 'Pantai',
+    kyoto: 'Kyoto',
+  },
+  monopolyCard: {
+    jacket: 'Menemukan $100 di jaket!',
+    bouquet: 'Kejutan buket bunga (-$80).',
+    trivia: 'Menang kuis malam (+$90).',
+    gelato: 'Jajan gelato malam (-$60).',
+    cashback: 'Cashback kencan (+$70).',
+  },
+  monopolyRolled: 'melempar',
+  monopolyBuyOffer: 'Bisa dibeli seharga',
+  monopolyCantAfford: 'Uang tidak cukup',
+  monopolyPaidRent: 'bayar sewa ke',
+  monopolyOwnSpot: 'Tempat milikmu!',
+  monopolyPaidTax: 'bayar tagihan',
+  monopolyBought: 'membeli',
+  monopolyPassed: 'melewati',
+  monopolyWinBankrupt: 'kehabisan uang — pemenang:',
+  monopolyWinMajority: 'menguasai 5 tempat dan menang!',
+  monopolyWinNetWorth: 'Giliran ke-16 selesai! Pemenang nilai tertinggi:',
+  snakesStartMsg: 'Siapa cepat sampai petak 64 menang.',
+  snakesRolled: 'melempar',
+  snakesLadder: 'naik tangga',
+  snakesSnake: 'turun ular',
+  snakesWin: 'mencapai 64 dan menang!',
+  unoDrawCard: 'Ambil kartu',
+  unoPassTurn: 'Lewati',
+  unoChooseColor: 'Pilih warna',
+  unoCardsLeft: 'kartu',
+  unoPassDevice: 'Serahkan perangkat ke',
+  unoRevealHand: 'Lihat kartuku',
+  unoShout: 'UNO!',
+  unoStartMsg: 'Cocokkan warna atau angka untuk bermain.',
+  unoPlayed: 'memainkan',
+  unoSkipped: 'pakai kartu aksi — main lagi!',
+  unoDrew2: 'memainkan +2! Lawan ambil 2.',
+  unoDrew4: 'memainkan Wild +4! Lawan ambil 4.',
+  unoDrew: 'mengambil satu kartu.',
+  unoPassed: 'melewati giliran.',
+  unoWins: 'menghabiskan kartu dan menang!',
+  unoColorRed: 'Merah',
+  unoColorYellow: 'Kuning',
+  unoColorGreen: 'Hijau',
+  unoColorBlue: 'Biru',
+
+  plannerTitle: 'Kencan, target & rutinitas',
+  plannerSubtitle: 'Simpan ide kencan, target bersama, kebiasaan, dan hitung mundur di satu tempat.',
+  tabDates: 'Kencan',
+  tabGoals: 'Target',
+  tabActivities: 'Aktivitas',
+  tabMilestones: 'Hitung Mundur',
+  filterAllVibes: 'Semua suasana',
+  filterAnyBudget: 'Semua budget',
+  vibeCozy: 'Nyaman',
+  vibeOutdoors: 'Luar ruang',
+  vibeFoodie: 'Kuliner',
+  vibeCreative: 'Kreatif',
+  vibeAdventure: 'Petualangan',
+  budgetFree: 'Gratis',
+  statusIdea: 'Ide',
+  statusPlanned: 'Terjadwal',
+  statusCompleted: 'Selesai',
+  pickDateForUs: 'Pilihkan kencan',
+  tonightsPick: 'Pilihan malam ini',
+  scheduleToday: 'Jadwalkan hari ini',
+  noDatesYet: 'Belum ada ide kencan yang cocok. Tambahkan di sebelah kanan.',
+  addDateHeading: 'Tambah ide kencan',
+  fieldTitle: 'Judul',
+  dateTitlePh: 'mis. Makan malam di atap kota',
+  fieldVibe: 'Suasana',
+  fieldBudget: 'Budget',
+  fieldLocationOpt: 'Lokasi (opsional)',
+  dateLocPh: 'Tempat atau area',
+  fieldPlannedDateOpt: 'Tanggal rencana (opsional)',
+  saveDateBtn: 'Simpan ide kencan',
+  errDateTitle: 'Silakan masukkan judul ide kencan.',
+  allFilter: 'Semua',
+  catTravel: 'Liburan',
+  catHome: 'Rumah',
+  catFinance: 'Keuangan',
+  catWellness: 'Kesehatan',
+  catFun: 'Seru',
+  overallLabel: 'Total',
+  noGoalsYet: 'Belum ada target di kategori ini.',
+  targetLabel: 'Target',
+  addGoalHeading: 'Tambah target bersama',
+  goalTitlePh: 'mis. Tabungan liburan tahun depan',
+  fieldCategory: 'Kategori',
+  fieldOwner: 'Penanggung jawab',
+  ownerBoth: 'Berdua',
+  fieldTargetDateOpt: 'Target tanggal (opsional)',
+  addGoalBtn: 'Tambah target',
+  errGoalTitle: 'Silakan masukkan judul target.',
+  noActivitiesYet: 'Belum ada kebiasaan bersama.',
+  cadenceDaily: 'Harian',
+  cadenceWeekly: 'Mingguan',
+  addRitualHeading: 'Tambah rutinitas',
+  actNameLabel: 'Nama aktivitas',
+  actNamePh: 'mis. Jalan sore 20 menit',
+  fieldCadence: 'Frekuensi',
+  addActBtn: 'Tambah aktivitas',
+  errActTitle: 'Silakan masukkan nama aktivitas.',
+  noMilestonesYet: 'Belum ada hitung mundur. Tambahkan momen pertamamu.',
+  catAnniversary: 'Hari jadi',
+  catTrip: 'Liburan',
+  catBirthday: 'Ulang tahun',
+  catMilestone: 'Momen penting',
+  repeatsYearly: 'Berulang tiap tahun',
+  addCountdownHeading: 'Tambah hitung mundur',
+  msTitlePh: 'mis. Liburan pantai musim panas',
+  fieldDate: 'Tanggal',
+  repeatYearlyCheck: 'Ulangi setiap tahun',
+  fieldNoteOpt: 'Catatan (opsional)',
+  msNotePh: 'Catatan singkat',
+  saveCountdownBtn: 'Simpan hitung mundur',
+  errMsTitle: 'Silakan masukkan judul momen.',
+  errMsDate: 'Silakan pilih tanggal yang valid.',
+
+  memoriesTitle: 'Dinding foto kenangan',
+  memoriesSubtitle: 'Galeri hangat berisi foto, perjalanan, dan hasil photobox.',
+  addMemory: 'Tambah foto',
+  filterFavorites: 'Favorit',
+  tagDate: 'Kencan',
+  tagTravel: 'Liburan',
+  tagEveryday: 'Sehari-hari',
+  tagPhotobox: 'Photobox',
+  tagMilestone: 'Momen penting',
+  noMemoriesYet: 'Belum ada kenangan di sini',
+  noMemoriesSub: 'Ganti filter atau unggah foto pertamamu.',
+  favorite: 'Favoritkan',
+  favorited: 'Difavoritkan',
+  saveAsFavorite: 'Simpan ke favorit',
+  addMemoryHeading: 'Tambah ke dinding foto',
+  uploadPhotoLabel: 'Unggah foto (kompres otomatis)',
+  orPickSample: 'Atau pilih contoh:',
+  memTitlePh: 'mis. Jalan sore di toko buku',
+  fieldTag: 'Label',
+  fieldLocation: 'Lokasi',
+  memLocPh: 'Di mana foto ini diambil?',
+  fieldCaption: 'Keterangan',
+  memCaptionPh: 'Tulis cerita singkat di balik foto ini…',
+  saveMemoryBtn: 'Simpan foto',
+  errMemTitle: 'Silakan tambahkan judul kenangan.',
+  errMemImage: 'Silakan unggah foto atau pilih contoh.',
+  errMemTooBig: 'Silakan pilih foto dengan ukuran lebih kecil.',
+  errMemInvalid: 'Tidak dapat memuat file gambar itu.',
+
+  photoboxTitle: 'Photobox digital',
+  photoboxReadyMsg: 'Roll studio siap. Aktifkan kamera atau coba film contoh.',
+  photoboxNoCamMsg: 'Kamera tidak tersedia — mode Studio siap digunakan.',
+  photoboxCamLiveMsg: 'Kamera aktif. Pose dan ambil 4 foto.',
+  photoboxCamSkipMsg: 'Izin kamera dilewati — mode Studio siap digunakan.',
+  photoboxCamPausedMsg: 'Kamera dijeda. Aktifkan kapan saja atau pakai mode Studio.',
+  enableWebcam: 'Aktifkan kamera',
+  pauseCamera: 'Matikan kamera',
+  liveWebcamBadge: 'Kamera langsung',
+  studioReelBadge: 'Pratinjau studio',
+  frameLabel: 'Bingkai',
+  shoot4Frames: 'Ambil 4 foto beruntun',
+  instantStrip: 'Strip instan',
+  snap1: 'Jepret 1',
+  clearBtn: 'Hapus',
+  layoutLabel: 'Tata letak',
+  layoutStrip: 'Strip 4 Foto',
+  layoutGrid: 'Grid 2×2',
+  stripCaptionLabel: 'Judul strip',
+  filmFilterLabel: 'Filter film',
+  paperFrameLabel: 'Warna bingkai',
+  saveToWall: 'Simpan ke kenangan',
+  downloadJpg: 'Unduh JPG',
+  savedToWallToast: 'Strip foto tersimpan ke dinding kenangan.',
+  filterOriginal: 'Asli',
+  filterWarm: 'Hangat',
+  filterBw: 'Hitam Putih',
+  filterRose: 'Mawar Lembut',
+  filterVintage: 'Klasik',
+  frameWhite: 'Putih Klasik',
+  frameObsidian: 'Hitam',
+  frameBlush: 'Merah Muda',
+  frameSage: 'Hijau Sage',
+
+  roomSettingsTitle: 'Ruang & pengaturan',
+  roomModalSubLocal: 'Berjalan dalam mode demo langsung. Masuk untuk sinkronisasi antar perangkat.',
+  roomModalSubCloud: 'Tersinkron ke Cloud Firestore sebagai',
+  joinDifferentRoom: 'Gabung ke ruang lain dengan kode',
+  partnerAName: 'Nama Pasangan A',
+  partnerBName: 'Nama Pasangan B',
+  partnerOnlySelfHint: 'Kamu hanya bisa mengubah namamu sendiri.',
+  partnerLocksTheirName: 'Pasanganmu yang mengatur namanya sendiri.',
+  anniversaryDate: 'Tanggal momen bersama',
+  saveRoomDetails: 'Simpan',
+  signOut: 'Keluar',
+  saved: 'Tersimpan',
+  errEnterYourName: 'Silakan masukkan namamu.',
+  errPickValidDate: 'Silakan pilih tanggal yang valid.',
+  setupStepBasics: 'Info dasar',
+  setupStepFavorites: 'Favoritmu',
+  setupFavTitle: 'Favorit kenal aku',
+  setupFavSubtitle: 'Opsional — bagikan hal kecil kesukaanmu agar pasanganmu selalu ingat.',
+  setupNextBtn: 'Lanjut: Favorit',
+  setupBackBtn: 'Kembali',
+  setupSkipFavBtn: 'Lewati & selesai',
+  prefOnlySelfHint: 'Pasanganmu yang mengisi daftar favoritnya sendiri.',
+  resetRoomTitle: 'Reset ruang',
+  resetRoomHint: 'Hapus semua kencan, target, aktivitas, hitung mundur, kenangan, catatan, dan skor permainan agar kembali bersih.',
+  resetRoomBtn: 'Bersihkan isi ruang',
+  resetRoomConfirm: 'Ya, hapus semua',
+  resetRoomDone: 'Ruang sudah bersih.',
+  birthdaysTitle: 'Ulang tahun',
+  editDates: 'Ubah tanggal',
+  birthdayMissingHint: 'Atur di pengaturan Ruang',
+};
+
+const es: TranslationDict = {
+  navOverview: 'Panel',
+  navGames: 'Juegos',
+  navPlanner: 'Planes',
+  navMemories: 'Recuerdos',
+  navPhotobox: 'Fotomatón',
+  navPlannerShort: 'Planes',
+  signIn: 'Entrar',
+  roomLabel: 'Sala',
+  demoModeBadge: 'Demo en vivo',
+  exitDemo: 'Salir demo',
+  language: 'Idioma',
+
+  loginTagline: 'Un espacio privado y tranquilo para dos.',
+  continueGoogle: 'Continuar con Google',
+  orJoinPartner: 'O introduce el código de sala',
+  roomCodeLabel: 'Código de sala',
+  roomCodePlaceholder: 'KND-XXXXXX',
+  roomCodeHelp: 'Pega el código compartido desde la configuración de tu pareja.',
+  joinRoom: 'Unirse',
+  tryLiveDemo: 'Probar demo en vivo',
+  invalidRoomCode: 'Introduce un código válido (al menos 6 caracteres).',
+  signInToJoinHint: 'Inicia sesión con Google primero para unirte automáticamente.',
+
+  setupCreatorTitle: 'Configura vuestro espacio',
+  setupCreatorSubtitle: 'Empieza desde cero. Solo indica tus datos y la fecha especial compartida.',
+  setupPartnerTitle: 'Bienvenido a la sala',
+  setupPartnerSubtitle: 'La fecha compartida ya está lista. Solo agrega tu nombre y cumpleaños.',
+  yourName: 'Tu nombre',
+  yourBirthday: 'Tu cumpleaños',
+  relationshipTypeLabel: 'Tipo de fecha',
+  relDating: 'Inicio de noviazgo',
+  relAnniversary: 'Aniversario',
+  relWedding: 'Fecha de boda',
+  relCustom: 'Fecha especial',
+  startDateLabel: 'Fecha de inicio',
+  sharedDatesLockedNote: 'Ya configurado por tu pareja',
+  finishSetup: 'Guardar y continuar',
+  setupErrorName: 'Introduce tu nombre.',
+  setupErrorDate: 'Elige una fecha válida.',
+  waitingForPartner: 'Esperando a tu pareja',
+  partnerBirthday: 'Cumpleaños de pareja',
+
+  togetherSince: 'Juntos desde',
+  daysTogether: 'Días juntos',
+  nextAnniversary: 'Próximo aniversario',
+  nextWedding: 'Aniv. de boda',
+  nextDating: 'Aniv. de noviazgo',
+  todayWord: 'Hoy',
+  passedWord: 'Pasó',
+  sharedGoals: 'Metas compartidas',
+  bestStreak: 'Mejor racha',
+  dailyCheckIn: 'Estado diario',
+  quickMoodSubtitle: 'Comparte cómo te sientes y deja una nota.',
+  thinkingOfYou: 'Pensando en ti',
+  nudgeSent: 'Enviado',
+  nudgeMessage: 'te envió un saludo rápido.',
+  currentMood: 'Ánimo',
+  moods: {
+    Happy: 'Feliz',
+    Grateful: 'Agradecido',
+    Cozy: 'A gusto',
+    Excited: 'Emocionado',
+    Tired: 'Cansado',
+    'Missing You': 'Te extraño',
+  },
+  pinnedLoveNote: 'Nota fijada',
+  loveNotePlaceholder: 'Escribe una nota corta para tu pareja…',
+  pinNote: 'Guardar nota',
+  notePinned: 'Guardado para los dos',
+  signedBy: 'De',
+  yourRoomCode: 'Código de sala',
+  copyCode: 'Copiar',
+  copied: 'Copiado',
+  nextDate: 'Próxima cita',
+  upcomingMilestone: 'Próxima fecha',
+  memoryWall: 'Recuerdos',
+  keepsakes: 'guardados',
+  openDatePlanner: 'Abrir planes',
+  manageCountdowns: 'Ver cuentas',
+  browseMemories: 'Ver mural',
+  openPhotobox: 'Fotomatón',
+  playGames: 'Jugar',
+  knowMe: 'Favoritos',
+  showFavorites: 'Mostrar favoritos',
+  hideFavorites: 'Ocultar favoritos',
+  editFavorites: 'Editar',
+  cancel: 'Cancelar',
+  saveFavorites: 'Guardar',
+  prefCoffee: 'Café',
+  prefMeal: 'Comida',
+  prefScent: 'Aroma',
+  prefAllergies: 'Alergias',
+  prefSizes: 'Tallas',
+  prefWishlist: 'Lista de deseos',
+  emptyNone: '—',
+  emptyAddFirstDate: 'Aún no hay citas',
+  emptyAddFirstMemory: 'Aún no hay fotos',
+  emptyAddFirstMilestone: 'Aún no hay cuentas',
+  notSetYet: 'Sin definir',
+
+  gamesTitle: 'Juegos en pareja',
+  soundOn: 'Sonido sí',
+  soundOff: 'Sonido no',
+  scoreboard: 'Marcador',
+  heartsLabel: 'Corazones',
+  starsLabel: 'Estrellas',
+  gameWyr: 'Esto o Aquello',
+  gameWyrSub: 'Elige en secreto y luego revela si coincidís.',
+  gameMemory: 'Memoria',
+  gameMemorySub: 'Encuentra los seis pares ocultos.',
+  gameTtt: 'Corazones',
+  gameTttSub: 'Turnos en pareja o contra el bot.',
+  gameQuestions: 'Preguntas',
+  gameQuestionsSub: 'Cartas de conversación para tardes tranquilas.',
+  gameMonopoly: 'Monopoly',
+  gameMonopolySub: 'Gana con 5 lugares, bancarrota o más valor en el turno 16.',
+  gameSnakes: 'Serpientes',
+  gameSnakesSub: 'Llega primero a la casilla 64.',
+  gameUno: 'UNO',
+  gameUnoSub: 'Combina color o número y quédate sin cartas primero.',
+  rollDice: 'Tirar dado',
+  buyProperty: 'Comprar',
+  skipBuy: 'Pasar',
+  endTurn: 'Terminar turno',
+  newGame: 'Nuevo juego',
+  restart: 'Reiniciar',
+  playAgain: 'Jugar de nuevo',
+  turnLabel: 'Turno',
+  winsLabel: 'gana',
+  twoPlayers: 'Dos jugadores',
+  vsBot: 'vs Bot',
+  botName: 'Bot',
+  movesLabel: 'Movimientos',
+  tieGame: '¡Empate!',
+  friendlyDraw: 'Empate',
+
+  wyrWhichOne: '¿Cuál elegirían juntos?',
+  wyrOption: 'Opción',
+  wyrSecretTurn: '— turno (secreto)',
+  wyrPassTurn: '— turno (pasa el dispositivo)',
+  wyrExactMatch: '¡Coincidencia exacta!',
+  wyrDifferent: 'Elecciones distintas',
+  wyrBoth: 'Ambos',
+  wyrPickedBy: 'Elegido por',
+  wyrTapLock: 'Toca para fijar',
+  wyrHiddenHint: 'Las elecciones se revelan cuando ambos eligen.',
+  wyrMatchMsg: 'Están en la misma sintonía.',
+  wyrDebateMsg: 'Buen tema para charlar esta noche.',
+  wyrNextPrompt: 'Siguiente',
+  wyrPromptOf: 'Pregunta',
+  qAll: 'Todas',
+  qRomantic: 'Romántico',
+  qFun: 'Divertido',
+  qDeep: 'Profundo',
+  qFuture: 'Futuro',
+  qCardOf: 'Carta',
+  qFollowUp: 'Pregunta extra',
+  qTapFollowUp: 'Toca para ver extra',
+  qFollowUpBody: 'Respondan 60 segundos cada uno sin interrumpir y compartan algo que agradecen.',
+  qShuffle: 'Mezclar',
+  qNextCard: 'Siguiente carta',
+  memoryLabels: {
+    coffee: 'Café de mañana',
+    compass: 'Viaje',
+    camera: 'Película',
+    music: 'Baile lento',
+    moon: 'Paseo nocturno',
+    utensils: 'Noche de pasta',
+  },
+
+  roundLabel: 'Turno',
+  propsLabel: 'Lugares',
+  netWorthLabel: 'Valor',
+  monopolyStartMsg: 'Tira los dados. Gana con 5 lugares o mayor valor en el turno 16.',
+  monopolySpace: {
+    start: 'Inicio',
+    bakery: 'Panadería',
+    loveNote: 'Nota',
+    cafe: 'Café',
+    break: 'Pausa',
+    bookshop: 'Librería',
+    pottery: 'Cerámica',
+    tax: 'Cuenta',
+    movie: 'Cine',
+    market: 'Mercado',
+    jazz: 'Jazz',
+    coffee: 'Café',
+    beach: 'Playa',
+    kyoto: 'Kioto',
+  },
+  monopolyCard: {
+    jacket: 'Encontraste $100 en tu abrigo!',
+    bouquet: 'Ramo sorpresa (-$80).',
+    trivia: 'Ganaron la trivia (+$90).',
+    gelato: 'Helado nocturno (-$60).',
+    cashback: 'Reembolso de cita (+$70).',
+  },
+  monopolyRolled: 'sacó',
+  monopolyBuyOffer: 'Disponible por',
+  monopolyCantAfford: 'Saldo insuficiente',
+  monopolyPaidRent: 'pagó alquiler a',
+  monopolyOwnSpot: '¡Tu propio lugar!',
+  monopolyPaidTax: 'pagó',
+  monopolyBought: 'compró',
+  monopolyPassed: 'pasó en',
+  monopolyWinBankrupt: 'en bancarrota — gana:',
+  monopolyWinMajority: 'consiguió 5 lugares y gana!',
+  monopolyWinNetWorth: '¡Turno 16! Gana mayor valor:',
+  snakesStartMsg: 'Primero en llegar a 64 gana.',
+  snakesRolled: 'sacó',
+  snakesLadder: 'subió escalera',
+  snakesSnake: 'bajó serpiente',
+  snakesWin: 'llegó a 64 y gana!',
+  unoDrawCard: 'Robar carta',
+  unoPassTurn: 'Pasar',
+  unoChooseColor: 'Elige color',
+  unoCardsLeft: 'cartas',
+  unoPassDevice: 'Pasa el dispositivo a',
+  unoRevealHand: 'Ver mis cartas',
+  unoShout: '¡UNO!',
+  unoStartMsg: 'Combina color o número para jugar.',
+  unoPlayed: 'jugó',
+  unoSkipped: 'usó acción — ¡juega de nuevo!',
+  unoDrew2: 'jugó +2! Rival roba 2.',
+  unoDrew4: 'jugó Wild +4! Rival roba 4.',
+  unoDrew: 'robó una carta.',
+  unoPassed: 'pasó turno.',
+  unoWins: 'se quedó sin cartas y gana!',
+  unoColorRed: 'Rojo',
+  unoColorYellow: 'Amarillo',
+  unoColorGreen: 'Verde',
+  unoColorBlue: 'Azul',
+
+  plannerTitle: 'Citas, metas y hábitos',
+  plannerSubtitle: 'Organiza citas, objetivos y cuentas regresivas.',
+  tabDates: 'Citas',
+  tabGoals: 'Metas',
+  tabActivities: 'Hábitos',
+  tabMilestones: 'Cuentas',
+  filterAllVibes: 'Todo estilo',
+  filterAnyBudget: 'Presupuesto',
+  vibeCozy: 'A gusto',
+  vibeOutdoors: 'Aire libre',
+  vibeFoodie: 'Gastronómico',
+  vibeCreative: 'Creativo',
+  vibeAdventure: 'Aventura',
+  budgetFree: 'Gratis',
+  statusIdea: 'Idea',
+  statusPlanned: 'Planeada',
+  statusCompleted: 'Hecha',
+  pickDateForUs: 'Elegir una cita',
+  tonightsPick: 'Elección de hoy',
+  scheduleToday: 'Programar hoy',
+  noDatesYet: 'Aún no hay ideas que coincidan.',
+  addDateHeading: 'Añadir idea de cita',
+  fieldTitle: 'Título',
+  dateTitlePh: 'ej. Cena en terraza',
+  fieldVibe: 'Estilo',
+  fieldBudget: 'Presupuesto',
+  fieldLocationOpt: 'Lugar (opcional)',
+  dateLocPh: 'Barrio o sitio',
+  fieldPlannedDateOpt: 'Fecha (opcional)',
+  saveDateBtn: 'Guardar idea',
+  errDateTitle: 'Escribe un título para la cita.',
+  allFilter: 'Todas',
+  catTravel: 'Viajes',
+  catHome: 'Hogar',
+  catFinance: 'Finanzas',
+  catWellness: 'Bienestar',
+  catFun: 'Diversión',
+  overallLabel: 'Total',
+  noGoalsYet: 'Aún no hay metas en esta categoría.',
+  targetLabel: 'Meta',
+  addGoalHeading: 'Añadir meta',
+  goalTitlePh: 'ej. Viaje de primavera',
+  fieldCategory: 'Categoría',
+  fieldOwner: 'Responsable',
+  ownerBoth: 'Ambos',
+  fieldTargetDateOpt: 'Fecha meta (opcional)',
+  addGoalBtn: 'Añadir meta',
+  errGoalTitle: 'Escribe un título para la meta.',
+  noActivitiesYet: 'Aún no hay hábitos compartidos.',
+  cadenceDaily: 'Diario',
+  cadenceWeekly: 'Semanal',
+  addRitualHeading: 'Añadir hábito',
+  actNameLabel: 'Nombre',
+  actNamePh: 'ej. Caminata de 20 min',
+  fieldCadence: 'Frecuencia',
+  addActBtn: 'Añadir hábito',
+  errActTitle: 'Escribe un nombre.',
+  noMilestonesYet: 'Aún no hay cuentas regresivas.',
+  catAnniversary: 'Aniversario',
+  catTrip: 'Viaje',
+  catBirthday: 'Cumpleaños',
+  catMilestone: 'Hito',
+  repeatsYearly: 'Anual',
+  addCountdownHeading: 'Añadir cuenta regresiva',
+  msTitlePh: 'ej. Viaje de verano',
+  fieldDate: 'Fecha',
+  repeatYearlyCheck: 'Repetir cada año',
+  fieldNoteOpt: 'Nota (opcional)',
+  msNotePh: 'Nota breve',
+  saveCountdownBtn: 'Guardar',
+  errMsTitle: 'Escribe un título.',
+  errMsDate: 'Elige una fecha válida.',
+
+  memoriesTitle: 'Mural de recuerdos',
+  memoriesSubtitle: 'Fotos, viajes y tiras del fotomatón.',
+  addMemory: 'Añadir foto',
+  filterFavorites: 'Favoritos',
+  tagDate: 'Citas',
+  tagTravel: 'Viajes',
+  tagEveryday: 'Día a día',
+  tagPhotobox: 'Fotomatón',
+  tagMilestone: 'Hitos',
+  noMemoriesYet: 'Aún no hay recuerdos',
+  noMemoriesSub: 'Cambia filtros o sube tu primera foto.',
+  favorite: 'Favorito',
+  favorited: 'En favoritos',
+  saveAsFavorite: 'Guardar favorito',
+  addMemoryHeading: 'Añadir al mural',
+  uploadPhotoLabel: 'Subir foto (comprimida)',
+  orPickSample: 'O elige muestra:',
+  memTitlePh: 'ej. Paseo de domingo',
+  fieldTag: 'Etiqueta',
+  fieldLocation: 'Ubicación',
+  memLocPh: '¿Dónde fue?',
+  fieldCaption: 'Descripción',
+  memCaptionPh: 'Escribe un breve recuerdo…',
+  saveMemoryBtn: 'Guardar foto',
+  errMemTitle: 'Añade un título.',
+  errMemImage: 'Sube una foto o elige muestra.',
+  errMemTooBig: 'Elige una imagen más pequeña.',
+  errMemInvalid: 'No se pudo leer la imagen.',
+
+  photoboxTitle: 'Fotomatón digital',
+  photoboxReadyMsg: 'Rollo listo. Activa cámara o usa las fotos de muestra.',
+  photoboxNoCamMsg: 'Cámara no disponible — modo estudio listo.',
+  photoboxCamLiveMsg: 'Cámara conectada. ¡Sonrían!',
+  photoboxCamSkipMsg: 'Permiso omitido — modo estudio listo.',
+  photoboxCamPausedMsg: 'Cámara en pausa.',
+  enableWebcam: 'Activar cámara',
+  pauseCamera: 'Pausar cámara',
+  liveWebcamBadge: 'Cámara en vivo',
+  studioReelBadge: 'Vista de estudio',
+  frameLabel: 'Foto',
+  shoot4Frames: 'Tomar 4 fotos',
+  instantStrip: 'Tira instantánea',
+  snap1: 'Tomar 1',
+  clearBtn: 'Limpiar',
+  layoutLabel: 'Diseño',
+  layoutStrip: 'Tira 4 fotos',
+  layoutGrid: 'Cuadrícula 2×2',
+  stripCaptionLabel: 'Título',
+  filmFilterLabel: 'Filtro',
+  paperFrameLabel: 'Marco',
+  saveToWall: 'Guardar en mural',
+  downloadJpg: 'Descargar JPG',
+  savedToWallToast: 'Tira guardada en el mural.',
+  filterOriginal: 'Original',
+  filterWarm: 'Cálido',
+  filterBw: 'Blanco y Negro',
+  filterRose: 'Rosa suave',
+  filterVintage: 'Vintage',
+  frameWhite: 'Blanco',
+  frameObsidian: 'Negro',
+  frameBlush: 'Rosa pálido',
+  frameSage: 'Salvia',
+
+  roomSettingsTitle: 'Sala y ajustes',
+  roomModalSubLocal: 'En modo demo. Inicia sesión para sincronizar.',
+  roomModalSubCloud: 'Sincronizado como',
+  joinDifferentRoom: 'Unirse a otra sala por código',
+  partnerAName: 'Nombre Pareja A',
+  partnerBName: 'Nombre Pareja B',
+  partnerOnlySelfHint: 'Solo puedes editar tu propio nombre.',
+  partnerLocksTheirName: 'Tu pareja edita su propio nombre.',
+  anniversaryDate: 'Fecha compartida',
+  saveRoomDetails: 'Guardar',
+  signOut: 'Salir',
+  saved: 'Guardado',
+  errEnterYourName: 'Introduce tu nombre.',
+  errPickValidDate: 'Elige una fecha válida.',
+  setupStepBasics: 'Datos básicos',
+  setupStepFavorites: 'Tus favoritos',
+  setupFavTitle: 'Favoritos para conocerte',
+  setupFavSubtitle: 'Opcional: comparte algunos detalles para que tu pareja siempre los recuerde.',
+  setupNextBtn: 'Siguiente: Favoritos',
+  setupBackBtn: 'Atrás',
+  setupSkipFavBtn: 'Omitir y finalizar',
+  prefOnlySelfHint: 'Tu pareja completa sus propios favoritos.',
+  resetRoomTitle: 'Reiniciar sala',
+  resetRoomHint: 'Borra todas las citas, metas, hábitos, cuentas regresivas, recuerdos, notas y puntajes para empezar de cero.',
+  resetRoomBtn: 'Limpiar datos de la sala',
+  resetRoomConfirm: 'Confirmar y borrar todo',
+  resetRoomDone: 'Sala limpia.',
+  birthdaysTitle: 'Cumpleaños',
+  editDates: 'Editar fechas',
+  birthdayMissingHint: 'Configurar en la sala',
+};
+
+const ja: TranslationDict = {
+  navOverview: 'ホーム',
+  navGames: 'ゲーム',
+  navPlanner: '予定',
+  navMemories: '思い出',
+  navPhotobox: 'フォトボックス',
+  navPlannerShort: '予定',
+  signIn: 'ログイン',
+  roomLabel: 'ルーム',
+  demoModeBadge: 'デモ',
+  exitDemo: 'デモ終了',
+  language: '言語',
+
+  loginTagline: 'ふたりのための静かなプライベート空間。',
+  continueGoogle: 'Googleで続ける',
+  orJoinPartner: 'またはルームコードを入力',
+  roomCodeLabel: 'ルームコード',
+  roomCodePlaceholder: 'KND-XXXXXX',
+  roomCodeHelp: 'パートナーのルーム設定から共有されたコードを入力してください。',
+  joinRoom: '参加する',
+  tryLiveDemo: 'ライブデモを試す',
+  invalidRoomCode: '6文字以上の正しいルームコードを入力してください。',
+  signInToJoinHint: '先にGoogleでログインすると自動で参加します。',
+
+  setupCreatorTitle: 'ルームの初期設定',
+  setupCreatorSubtitle: '空の状態から始めます。あなたの情報とふたりの記念日を入力してください。',
+  setupPartnerTitle: 'ルームへようこそ',
+  setupPartnerSubtitle: '記念日は設定済みです。あなたの名前と誕生日だけ入力してください。',
+  yourName: 'あなたの名前',
+  yourBirthday: 'あなたの誕生日',
+  relationshipTypeLabel: '記念日の種類',
+  relDating: '交際開始日',
+  relAnniversary: '記念日',
+  relWedding: '結婚記念日',
+  relCustom: '特別な日',
+  startDateLabel: '開始日',
+  sharedDatesLockedNote: 'パートナーによって設定済み',
+  finishSetup: '保存して始める',
+  setupErrorName: '名前を入力してください。',
+  setupErrorDate: '正しい日付を選択してください。',
+  waitingForPartner: 'パートナー待ち',
+  partnerBirthday: 'パートナーの誕生日',
+
+  togetherSince: '一緒の日から',
+  daysTogether: '一緒の日数',
+  nextAnniversary: '次の記念日',
+  nextWedding: '次の結婚記念日',
+  nextDating: '次の交際記念日',
+  todayWord: '今日',
+  passedWord: '終了',
+  sharedGoals: '共通の目標',
+  bestStreak: '連続記録',
+  dailyCheckIn: '今日のチェックイン',
+  quickMoodSubtitle: '今の気分と短いメッセージを共有しよう。',
+  thinkingOfYou: '想ってるよ',
+  nudgeSent: '送信しました',
+  nudgeMessage: 'がメッセージを送りました。',
+  currentMood: '気分',
+  moods: {
+    Happy: 'ハッピー',
+    Grateful: '感謝',
+    Cozy: 'まったり',
+    Excited: 'ワクワク',
+    Tired: 'お疲れ',
+    'Missing You': '会いたい',
+  },
+  pinnedLoveNote: 'ピン留めメモ',
+  loveNotePlaceholder: 'パートナーへ短いメモを書こう…',
+  pinNote: 'メモを保存',
+  notePinned: 'ふたりに共有されました',
+  signedBy: '差出人',
+  yourRoomCode: 'ルームコード',
+  copyCode: 'コピー',
+  copied: 'コピー完了',
+  nextDate: '次のデート',
+  upcomingMilestone: 'カウントダウン',
+  memoryWall: '思い出',
+  keepsakes: '件',
+  openDatePlanner: '予定を開く',
+  manageCountdowns: '一覧を見る',
+  browseMemories: '壁を開く',
+  openPhotobox: 'フォトボックス',
+  playGames: 'ゲームで遊ぶ',
+  knowMe: 'お気に入りメモ',
+  showFavorites: 'お気に入りを表示',
+  hideFavorites: '閉じる',
+  editFavorites: '編集',
+  cancel: 'キャンセル',
+  saveFavorites: '保存',
+  prefCoffee: 'コーヒー',
+  prefMeal: '好きな料理',
+  prefScent: '香り・花',
+  prefAllergies: 'アレルギー',
+  prefSizes: 'サイズ',
+  prefWishlist: '欲しいもの',
+  emptyNone: '—',
+  emptyAddFirstDate: 'デート予定はまだありません',
+  emptyAddFirstMemory: '写真はまだありません',
+  emptyAddFirstMilestone: '記念日はまだありません',
+  notSetYet: '未設定',
+
+  gamesTitle: 'ふたりでゲーム',
+  soundOn: '音オン',
+  soundOff: '音オフ',
+  scoreboard: 'スコア',
+  heartsLabel: 'ハート',
+  starsLabel: 'スター',
+  gameWyr: 'どっち派',
+  gameWyrSub: '秘密で選んで一致するかチェック。',
+  gameMemory: '神経衰弱',
+  gameMemorySub: '6組のペアを揃えよう。',
+  gameTtt: '三目並べ',
+  gameTttSub: '2人プレイまたはボット対戦。',
+  gameQuestions: '質問カード',
+  gameQuestionsSub: 'ゆっくり話すための会話カード。',
+  gameMonopoly: 'モノポリー',
+  gameMonopolySub: '5スポット獲得・破産・16ターン後の総資産で勝敗。',
+  gameSnakes: 'ヘビとハシゴ',
+  gameSnakesSub: '64マスに先に到達した方が勝ち。',
+  gameUno: 'UNO',
+  gameUnoSub: '色か数字を合わせて手札を先にゼロにしよう。',
+  rollDice: 'サイコロを振る',
+  buyProperty: '購入',
+  skipBuy: 'パス',
+  endTurn: 'ターン終了',
+  newGame: '新しいゲーム',
+  restart: 'やり直す',
+  playAgain: 'もう一度',
+  turnLabel: 'ターン',
+  winsLabel: '勝',
+  twoPlayers: '2人プレイ',
+  vsBot: 'vs ボット',
+  botName: 'ボット',
+  movesLabel: '手数',
+  tieGame: '引き分け！',
+  friendlyDraw: '引き分け',
+
+  wyrWhichOne: 'ふたりならどっちを選ぶ？',
+  wyrOption: '選択肢',
+  wyrSecretTurn: 'のターン（秘密）',
+  wyrPassTurn: 'のターン（交代）',
+  wyrExactMatch: '完全一致！',
+  wyrDifferent: '別の選択',
+  wyrBoth: 'ふたりとも',
+  wyrPickedBy: '選択:',
+  wyrTapLock: 'タップして決定',
+  wyrHiddenHint: 'ふたりが選ぶまで結果は秘密です。',
+  wyrMatchMsg: '息ぴったり！',
+  wyrDebateMsg: '今夜のいい話題になりそう。',
+  wyrNextPrompt: '次の問題',
+  wyrPromptOf: '問題',
+  qAll: 'すべて',
+  qRomantic: 'ロマンチック',
+  qFun: '楽しい',
+  qDeep: '深い話',
+  qFuture: '未来',
+  qCardOf: 'カード',
+  qFollowUp: '追加質問',
+  qTapFollowUp: 'タップして追加質問',
+  qFollowUpBody: '邪魔せずに60秒ずつ話して、最後に感謝をひとつ伝えよう。',
+  qShuffle: 'シャッフル',
+  qNextCard: '次のカード',
+  memoryLabels: {
+    coffee: '朝のコーヒー',
+    compass: 'ドライブ',
+    camera: 'フィルム',
+    music: 'スローダンス',
+    moon: '夜さんぽ',
+    utensils: 'パスタナイト',
+  },
+
+  roundLabel: 'ターン',
+  propsLabel: '所有',
+  netWorthLabel: '資産',
+  monopolyStartMsg: 'サイコロを振ろう。5スポット獲得か16ターン後の最高資産で勝利。',
+  monopolySpace: {
+    start: 'スタート',
+    bakery: 'パン屋',
+    loveNote: 'メモ',
+    cafe: 'カフェ',
+    break: '休憩',
+    bookshop: '書店',
+    pottery: '陶芸',
+    tax: 'お会計',
+    movie: '映画',
+    market: '夜市',
+    jazz: 'ジャズ',
+    coffee: '珈琲',
+    beach: '海辺',
+    kyoto: '京都',
+  },
+  monopolyCard: {
+    jacket: '上着から$100発見！',
+    bouquet: 'サプライズ花束 (-$80)',
+    trivia: 'クイズ優勝 (+$90)',
+    gelato: '夜のジェラート (-$60)',
+    cashback: 'デート還元 (+$70)',
+  },
+  monopolyRolled: 'の出目',
+  monopolyBuyOffer: '購入価格:',
+  monopolyCantAfford: '残高不足',
+  monopolyPaidRent: 'が家賃を支払った:',
+  monopolyOwnSpot: '自分のスポット！',
+  monopolyPaidTax: 'がお会計支払い',
+  monopolyBought: 'が購入:',
+  monopolyPassed: 'がパス:',
+  monopolyWinBankrupt: '破産 — 勝利:',
+  monopolyWinMajority: '5スポット獲得で勝利！',
+  monopolyWinNetWorth: '16ターン終了！総資産で勝利:',
+  snakesStartMsg: '64マスに先に着いた方が勝利。',
+  snakesRolled: 'の出目',
+  snakesLadder: 'ハシゴを登った',
+  snakesSnake: 'ヘビで下がった',
+  snakesWin: '64マス到達で勝利！',
+  unoDrawCard: 'カードを引く',
+  unoPassTurn: 'パス',
+  unoChooseColor: '色を選択',
+  unoCardsLeft: '枚',
+  unoPassDevice: '端末を渡してください:',
+  unoRevealHand: '手札を見る',
+  unoShout: 'UNO!',
+  unoStartMsg: '色か数字を合わせて出そう。',
+  unoPlayed: 'が出した:',
+  unoSkipped: 'アクションカード！もう一度！',
+  unoDrew2: '+2！相手が2枚引く。',
+  unoDrew4: 'ワイルド+4！相手が4枚引く。',
+  unoDrew: 'が1枚引いた。',
+  unoPassed: 'がパスした。',
+  unoWins: '手札ゼロで勝利！',
+  unoColorRed: '赤',
+  unoColorYellow: '黄',
+  unoColorGreen: '緑',
+  unoColorBlue: '青',
+
+  plannerTitle: 'デート・目標・習慣',
+  plannerSubtitle: '予定、バケットリスト、記念日をまとめて管理。',
+  tabDates: 'デート',
+  tabGoals: '目標',
+  tabActivities: '習慣',
+  tabMilestones: '記念日',
+  filterAllVibes: 'すべての雰囲気',
+  filterAnyBudget: '予算すべて',
+  vibeCozy: 'まったり',
+  vibeOutdoors: 'アウトドア',
+  vibeFoodie: 'グルメ',
+  vibeCreative: 'クリエイティブ',
+  vibeAdventure: '冒険',
+  budgetFree: '無料',
+  statusIdea: 'アイデア',
+  statusPlanned: '予定済み',
+  statusCompleted: '完了',
+  pickDateForUs: 'ランダムに決める',
+  tonightsPick: '今夜のおすすめ',
+  scheduleToday: '今日に予定',
+  noDatesYet: '一致するアイデアがありません。',
+  addDateHeading: 'デートを追加',
+  fieldTitle: 'タイトル',
+  dateTitlePh: '例: 屋上ジャズ＆デザート',
+  fieldVibe: '雰囲気',
+  fieldBudget: '予算',
+  fieldLocationOpt: '場所（任意）',
+  dateLocPh: 'エリアやお店',
+  fieldPlannedDateOpt: '予定日（任意）',
+  saveDateBtn: '保存',
+  errDateTitle: 'タイトルを入力してください。',
+  allFilter: 'すべて',
+  catTravel: '旅行',
+  catHome: '暮らし',
+  catFinance: 'お金',
+  catWellness: '健康',
+  catFun: '楽しみ',
+  overallLabel: '全体',
+  noGoalsYet: 'このカテゴリーの目標はまだありません。',
+  targetLabel: '目標日',
+  addGoalHeading: '目標を追加',
+  goalTitlePh: '例: 春の旅行貯金',
+  fieldCategory: 'カテゴリー',
+  fieldOwner: '担当',
+  ownerBoth: 'ふたり',
+  fieldTargetDateOpt: '目標日（任意）',
+  addGoalBtn: '追加',
+  errGoalTitle: '目標を入力してください。',
+  noActivitiesYet: '習慣はまだありません。',
+  cadenceDaily: '毎日',
+  cadenceWeekly: '毎週',
+  addRitualHeading: '習慣を追加',
+  actNameLabel: '習慣名',
+  actNamePh: '例: 朝の10分ストレッチ',
+  fieldCadence: '頻度',
+  addActBtn: '追加',
+  errActTitle: '名前を入力してください。',
+  noMilestonesYet: '記念日はまだありません。',
+  catAnniversary: '記念日',
+  catTrip: '旅行',
+  catBirthday: '誕生日',
+  catMilestone: '節目',
+  repeatsYearly: '毎年',
+  addCountdownHeading: '記念日を追加',
+  msTitlePh: '例: 夏の海ドライブ',
+  fieldDate: '日付',
+  repeatYearlyCheck: '毎年繰り返す',
+  fieldNoteOpt: 'メモ（任意）',
+  msNotePh: '短いメモ',
+  saveCountdownBtn: '保存',
+  errMsTitle: 'タイトルを入力してください。',
+  errMsDate: '正しい日付を選択してください。',
+
+  memoriesTitle: 'フォトメモリー',
+  memoriesSubtitle: '写真やフォトボックスの記録。',
+  addMemory: '写真を追加',
+  filterFavorites: 'お気に入り',
+  tagDate: 'デート',
+  tagTravel: '旅行',
+  tagEveryday: '日常',
+  tagPhotobox: 'フォトボックス',
+  tagMilestone: '節目',
+  noMemoriesYet: '思い出はまだありません',
+  noMemoriesSub: 'フィルターを変えるか写真を追加しよう。',
+  favorite: 'お気に入り',
+  favorited: '登録済み',
+  saveAsFavorite: 'お気に入りに追加',
+  addMemoryHeading: '写真を追加',
+  uploadPhotoLabel: '写真をアップロード（自動圧縮）',
+  orPickSample: 'サンプル:',
+  memTitlePh: '例: 日曜の書店さんぽ',
+  fieldTag: 'タグ',
+  fieldLocation: '場所',
+  memLocPh: 'どこで撮りましたか？',
+  fieldCaption: 'キャプション',
+  memCaptionPh: '短いメモを残そう…',
+  saveMemoryBtn: '保存',
+  errMemTitle: 'タイトルを入力してください。',
+  errMemImage: '写真を選ぶかサンプルを選択してください。',
+  errMemTooBig: 'もう少し小さい画像を選んでください。',
+  errMemInvalid: '画像を読み込めませんでした。',
+
+  photoboxTitle: 'デジタルフォトボックス',
+  photoboxReadyMsg: '準備完了。カメラを有効にするかサンプルで撮影できます。',
+  photoboxNoCamMsg: 'カメラ未対応 — サンプルモードで利用できます。',
+  photoboxCamLiveMsg: 'カメラ接続済み。4枚撮影しよう！',
+  photoboxCamSkipMsg: 'カメラ許可がスキップされました — サンプルモードが利用可能です。',
+  photoboxCamPausedMsg: 'カメラを一時停止しました。',
+  enableWebcam: 'カメラを有効化',
+  pauseCamera: 'カメラ停止',
+  liveWebcamBadge: 'ライブカメラ',
+  studioReelBadge: 'サンプルプレビュー',
+  frameLabel: 'コマ',
+  shoot4Frames: '4枚連続撮影',
+  instantStrip: 'すぐ作成',
+  snap1: '1枚撮る',
+  clearBtn: 'クリア',
+  layoutLabel: 'レイアウト',
+  layoutStrip: '4コマ縦',
+  layoutGrid: '2×2グリッド',
+  stripCaptionLabel: 'タイトル',
+  filmFilterLabel: 'フィルター',
+  paperFrameLabel: 'フレーム色',
+  saveToWall: '思い出に保存',
+  downloadJpg: 'JPG保存',
+  savedToWallToast: 'フォトボックスを保存しました。',
+  filterOriginal: '標準',
+  filterWarm: '暖色フィルム',
+  filterBw: '白黒',
+  filterRose: 'ソフトローズ',
+  filterVintage: 'ビンテージ',
+  frameWhite: 'ホワイト',
+  frameObsidian: 'ブラック',
+  frameBlush: 'ブラッシュ',
+  frameSage: 'セージ',
+
+  roomSettingsTitle: 'ルーム設定',
+  roomModalSubLocal: 'ライブデモモードです。同期するにはログインしてください。',
+  roomModalSubCloud: '同期中:',
+  joinDifferentRoom: '別のルームコードで参加',
+  partnerAName: 'パートナーAの名前',
+  partnerBName: 'パートナーBの名前',
+  partnerOnlySelfHint: '自分の名前のみ編集できます。',
+  partnerLocksTheirName: 'パートナー自身の名前は本人が設定します。',
+  anniversaryDate: 'ふたりの記念日',
+  saveRoomDetails: '保存',
+  signOut: 'ログアウト',
+  saved: '保存済み',
+  errEnterYourName: '名前を入力してください。',
+  errPickValidDate: '正しい日付を選択してください。',
+  setupStepBasics: '基本情報',
+  setupStepFavorites: 'お気に入り',
+  setupFavTitle: '自分の好きなこと',
+  setupFavSubtitle: '任意 — パートナーが覚えておけるよう、好みを少しだけ共有できます。',
+  setupNextBtn: '次へ：お気に入り',
+  setupBackBtn: '戻る',
+  setupSkipFavBtn: 'スキップして完了',
+  prefOnlySelfHint: 'パートナーのお気に入りは本人が入力します。',
+  resetRoomTitle: 'ルームを初期化',
+  resetRoomHint: 'デート・目標・習慣・カウントダウン・思い出・メモ・スコアをすべて削除して真っ白に戻します。',
+  resetRoomBtn: 'データをすべて消去',
+  resetRoomConfirm: '消去を確定する',
+  resetRoomDone: 'ルームを初期化しました。',
+  birthdaysTitle: '誕生日',
+  editDates: '日付を変更',
+  birthdayMissingHint: 'ルーム設定で入力',
+};
+
+export const TRANSLATIONS: Record<LanguageCode, TranslationDict> = { en, id, es, ja };
+
+export const LOCALIZED_WYR_PROMPTS: Record<LanguageCode, ReadonlyArray<{ id: string; category: string; optionA: string; optionB: string }>> = {
+  en: [
+    { id: 'w1', category: 'Travel', optionA: 'Cabin in the snowy mountains', optionB: 'Cliffside villa by the sea' },
+    { id: 'w2', category: 'Date Night', optionA: 'Cook a three-course meal at home', optionB: 'Find a hidden late-night diner' },
+    { id: 'w3', category: 'Weekend', optionA: 'No plans, slow coffee & books', optionB: 'Spontaneous road trip with no map' },
+    { id: 'w4', category: 'Silly', optionA: 'Swap wardrobes for a full day', optionB: 'Let the other order every meal for a week' },
+    { id: 'w5', category: 'Future', optionA: 'Live in Kyoto for one year', optionB: 'Live on the coast of Lisbon for one year' },
+    { id: 'w6', category: 'Comfort', optionA: 'Rainy afternoon movie marathon', optionB: 'Golden hour picnic with music' },
+  ],
+  id: [
+    { id: 'w1', category: 'Liburan', optionA: 'Kabin di pegunungan salju', optionB: 'Vila tebing di tepi laut' },
+    { id: 'w2', category: 'Kencan', optionA: 'Masak 3 menu di rumah bersama', optionB: 'Cari tempat makan malam tersembunyi' },
+    { id: 'w3', category: 'Akhir pekan', optionA: 'Santai tanpa jadwal, kopi & buku', optionB: 'Road trip spontan tanpa rencana' },
+    { id: 'w4', category: 'Lucu', optionA: 'Tukar gaya baju seharian', optionB: 'Pasangan yang pilihkan semua menu seminggu' },
+    { id: 'w5', category: 'Masa depan', optionA: 'Tinggal setahun di Kyoto', optionB: 'Tinggal setahun di pesisir Lisbon' },
+    { id: 'w6', category: 'Nyaman', optionA: 'Maraton film saat hujan', optionB: 'Piknik sore dengan musik akustik' },
+  ],
+  es: [
+    { id: 'w1', category: 'Viajes', optionA: 'Cabaña en la montaña nevada', optionB: 'Villa frente al mar' },
+    { id: 'w2', category: 'Cita', optionA: 'Cocinar tres platos en casa', optionB: 'Descubrir un sitio nocturno secreto' },
+    { id: 'w3', category: 'Fin de semana', optionA: 'Café tranquilo y libros sin planes', optionB: 'Escapada espontánea sin mapa' },
+    { id: 'w4', category: 'Divertido', optionA: 'Intercambiar ropa todo el día', optionB: 'Que el otro elija cada comida una semana' },
+    { id: 'w5', category: 'Futuro', optionA: 'Vivir un año en Kioto', optionB: 'Vivir un año en la costa de Lisboa' },
+    { id: 'w6', category: 'Confort', optionA: 'Maratón de pelis en día de lluvia', optionB: 'Pícnic al atardecer con música' },
+  ],
+  ja: [
+    { id: 'w1', category: '旅行', optionA: '雪山のキャビンに泊まる', optionB: '海辺の崖の上のヴィラ' },
+    { id: 'w2', category: 'デート', optionA: 'おうちで3品コースを手作り', optionB: '隠れ家の深夜食堂を探す' },
+    { id: 'w3', category: '週末', optionA: '予定なしでコーヒーと読書', optionB: '地図なしの思いつきドライブ' },
+    { id: 'w4', category: 'ユニーク', optionA: '1日だけ服を交換する', optionB: '1週間ごはんを相手に選んでもらう' },
+    { id: 'w5', category: '未来', optionA: '京都に1年住む', optionB: 'リスボンの海辺に1年住む' },
+    { id: 'w6', category: 'まったり', optionA: '雨の日に映画マラソン', optionB: '夕暮れのピクニックと音楽' },
+  ],
+};
+
+export const LOCALIZED_QUESTIONS: Record<LanguageCode, ReadonlyArray<{ id: string; category: 'Romantic' | 'Fun' | 'Deep' | 'Future'; prompt: string }>> = {
+  en: [
+    { id: 'q1', category: 'Romantic', prompt: 'What small habit of mine still makes you smile when you notice it?' },
+    { id: 'q2', category: 'Deep', prompt: 'When do you feel most understood and at ease with me?' },
+    { id: 'q3', category: 'Fun', prompt: 'If our relationship had a three-song soundtrack, what songs make the cut?' },
+    { id: 'q4', category: 'Future', prompt: 'Picture an ordinary Tuesday morning five years from now — what does it look like?' },
+    { id: 'q5', category: 'Romantic', prompt: 'Which memory from this past year would you bottle up and replay first?' },
+    { id: 'q6', category: 'Fun', prompt: 'What absurd hobby should we try together once just for the story?' },
+  ],
+  id: [
+    { id: 'q1', category: 'Romantic', prompt: 'Kebiasaan kecilku apa yang masih bikin kamu tersenyum tiap melihatnya?' },
+    { id: 'q2', category: 'Deep', prompt: 'Kapan kamu merasa paling dimengerti dan nyaman bersamaku?' },
+    { id: 'q3', category: 'Fun', prompt: 'Kalau hubungan kita punya 3 lagu tema, lagu apa saja yang masuk?' },
+    { id: 'q4', category: 'Future', prompt: 'Bayangkan pagi hari Selasa biasa lima tahun lagi — seperti apa rasanya?' },
+    { id: 'q5', category: 'Romantic', prompt: 'Kenangan mana tahun ini yang paling ingin kamu ulang pertama kali?' },
+    { id: 'q6', category: 'Fun', prompt: 'Hobi unik apa yang harus kita coba bareng sekali untuk cerita seru?' },
+  ],
+  es: [
+    { id: 'q1', category: 'Romantic', prompt: '¿Qué pequeño hábito mío todavía te saca una sonrisa?' },
+    { id: 'q2', category: 'Deep', prompt: '¿Cuándo te sientes más comprendido y tranquilo conmigo?' },
+    { id: 'q3', category: 'Fun', prompt: 'Si tuviéramos una banda sonora de tres canciones, ¿cuáles serían?' },
+    { id: 'q4', category: 'Future', prompt: 'Imagina un martes normal dentro de cinco años — ¿cómo lo ves?' },
+    { id: 'q5', category: 'Romantic', prompt: '¿Qué recuerdo de este año volverías a vivir primero?' },
+    { id: 'q6', category: 'Fun', prompt: '¿Qué pasatiempo curioso deberíamos probar juntos solo por la anécdota?' },
+  ],
+  ja: [
+    { id: 'q1', category: 'Romantic', prompt: '見かけるたびに思わず笑顔になる私の小さなクセは？' },
+    { id: 'q2', category: 'Deep', prompt: '私といて一番安心したり理解されていると感じるのはどんな時？' },
+    { id: 'q3', category: 'Fun', prompt: 'ふたりの関係を3曲のプレイリストにするなら何を選ぶ？' },
+    { id: 'q4', category: 'Future', prompt: '5年後の普通の火曜日の朝、どんなふうに過ごしている？' },
+    { id: 'q5', category: 'Romantic', prompt: 'この1年で一番もう一度味わいたい思い出はどれ？' },
+    { id: 'q6', category: 'Fun', prompt: 'ネタ作りにふたりで一度挑戦してみたいユニークな趣味は？' },
+  ],
+};

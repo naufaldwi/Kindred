@@ -1,0 +1,203 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account record isolating PII such as email from shared couple documents.",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 120 },
+        "roomId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "partnerRole": { "type": "string", "enum": ["a", "b"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["displayName", "email", "roomId", "partnerRole", "createdAt", "updatedAt"]
+    },
+    "CoupleRoom": {
+      "title": "CoupleRoom",
+      "description": "Shared couple workspace acting as the Master Gate parent document for two partners.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "partnerAId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "partnerBId": { "type": "string", "maxLength": 128 },
+        "partnerAName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "partnerBName": { "type": "string", "maxLength": 40 },
+        "partnerABirthday": { "type": "string", "maxLength": 10 },
+        "partnerBBirthday": { "type": "string", "maxLength": 10 },
+        "relationshipType": { "type": "string", "enum": ["dating", "anniversary", "wedding", "custom"] },
+        "anniversaryDate": { "type": "string", "maxLength": 10 },
+        "partnerASetupDone": { "type": "boolean" },
+        "partnerBSetupDone": { "type": "boolean" },
+        "inviteCode": { "type": "string", "minLength": 6, "maxLength": 16, "pattern": "^[A-Z0-9\\-]+$" },
+        "partnerAMood": { "type": "string", "maxLength": 32 },
+        "partnerBMood": { "type": "string", "maxLength": 32 },
+        "loveNoteText": { "type": "string", "maxLength": 240 },
+        "loveNoteAuthor": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "ownerId", "partnerAId", "partnerBId", "partnerAName", "partnerBName", "anniversaryDate", "inviteCode", "partnerAMood", "partnerBMood", "loveNoteText", "loveNoteAuthor", "createdAt", "updatedAt"]
+    },
+    "Milestone": {
+      "title": "Milestone",
+      "description": "Important anniversary or countdown event shared by the couple.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "category": { "type": "string", "enum": ["anniversary", "trip", "birthday", "milestone"] },
+        "recurring": { "type": "boolean" },
+        "note": { "type": "string", "maxLength": 160 },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "date", "category", "recurring", "note", "authorId", "createdAt", "updatedAt"]
+    },
+    "DatePlan": {
+      "title": "DatePlan",
+      "description": "Planned or brainstormed date night activity with vibe and budget.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "vibe": { "type": "string", "enum": ["cozy", "outdoors", "foodie", "creative", "adventure"] },
+        "budget": { "type": "string", "enum": ["Free", "$", "$$", "$$$"] },
+        "status": { "type": "string", "enum": ["idea", "planned", "completed"] },
+        "plannedDate": { "type": "string", "maxLength": 10 },
+        "location": { "type": "string", "maxLength": 100 },
+        "notes": { "type": "string", "maxLength": 240 },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "vibe", "budget", "status", "plannedDate", "location", "notes", "authorId", "createdAt", "updatedAt"]
+    },
+    "SharedGoal": {
+      "title": "SharedGoal",
+      "description": "Shared bucket list or relationship goal with progress tracking.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "category": { "type": "string", "enum": ["travel", "home", "finance", "wellness", "fun"] },
+        "progress": { "type": "integer" },
+        "ownerLabel": { "type": "string", "enum": ["Both", "Partner A", "Partner B"] },
+        "targetDate": { "type": "string", "maxLength": 10 },
+        "completed": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 240 },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "progress", "ownerLabel", "targetDate", "completed", "notes", "authorId", "createdAt", "updatedAt"]
+    },
+    "SharedActivity": {
+      "title": "SharedActivity",
+      "description": "Recurring couple habit or activity with bounded completion date logs.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "cadence": { "type": "string", "enum": ["daily", "weekly"] },
+        "category": { "type": "string", "enum": ["connection", "wellness", "home", "play"] },
+        "partnerADates": { "type": "array" },
+        "partnerBDates": { "type": "array" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "cadence", "category", "partnerADates", "partnerBDates", "authorId", "createdAt", "updatedAt"]
+    },
+    "MemoryItem": {
+      "title": "MemoryItem",
+      "description": "Shared photo memory card or saved digital photobox strip.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "caption": { "type": "string", "maxLength": 280 },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "location": { "type": "string", "maxLength": 80 },
+        "tag": { "type": "string", "enum": ["travel", "everyday", "date", "photobox", "milestone"] },
+        "imageUrl": { "type": "string", "minLength": 1, "maxLength": 160000 },
+        "favorite": { "type": "boolean" },
+        "isPhotobox": { "type": "boolean" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "caption", "date", "location", "tag", "imageUrl", "favorite", "isPhotobox", "authorId", "createdAt", "updatedAt"]
+    },
+    "PartnerPreferences": {
+      "title": "PartnerPreferences",
+      "description": "Quick reference preferences sheet so each partner remembers favorites and gift ideas.",
+      "type": "object",
+      "properties": {
+        "partnerRole": { "type": "string", "enum": ["a", "b"] },
+        "coffeeOrder": { "type": "string", "maxLength": 120 },
+        "comfortMeal": { "type": "string", "maxLength": 120 },
+        "flowersOrScent": { "type": "string", "maxLength": 120 },
+        "allergies": { "type": "string", "maxLength": 120 },
+        "sizes": { "type": "string", "maxLength": 120 },
+        "wishlist": { "type": "string", "maxLength": 240 },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["partnerRole", "coffeeOrder", "comfortMeal", "flowersOrScent", "allergies", "sizes", "wishlist", "authorId", "updatedAt"]
+    },
+    "GameScore": {
+      "title": "GameScore",
+      "description": "Saved couple browser game score tally.",
+      "type": "object",
+      "properties": {
+        "gameId": { "type": "string", "enum": ["would-you-rather", "memory-match", "tic-tac-toe", "question-deck", "monopoly", "snakes", "uno"] },
+        "partnerAWins": { "type": "integer" },
+        "partnerBWins": { "type": "integer" },
+        "drawsOrMatches": { "type": "integer" },
+        "bestMoves": { "type": "integer" },
+        "roundsPlayed": { "type": "integer" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["gameId", "partnerAWins", "partnerBWins", "drawsOrMatches", "bestMoves", "roundsPlayed", "authorId", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Private user account profile containing PII isolated by owner UID."
+    },
+    "/rooms/{roomId}": {
+      "schema": "CoupleRoom",
+      "description": "Master Gate document representing a shared couple workspace."
+    },
+    "/rooms/{roomId}/milestones/{milestoneId}": {
+      "schema": "Milestone",
+      "description": "Anniversary and milestone countdowns belonging to the couple room."
+    },
+    "/rooms/{roomId}/dates/{dateId}": {
+      "schema": "DatePlan",
+      "description": "Date night ideas and planned dates belonging to the couple room."
+    },
+    "/rooms/{roomId}/goals/{goalId}": {
+      "schema": "SharedGoal",
+      "description": "Shared bucket list goals belonging to the couple room."
+    },
+    "/rooms/{roomId}/activities/{activityId}": {
+      "schema": "SharedActivity",
+      "description": "Daily and weekly couple habit tracker items."
+    },
+    "/rooms/{roomId}/memories/{memoryId}": {
+      "schema": "MemoryItem",
+      "description": "Shared photo memory wall entries and saved photobox strips."
+    },
+    "/rooms/{roomId}/preferences/{prefId}": {
+      "schema": "PartnerPreferences",
+      "description": "Know Me favorite orders, allergies, sizes, and gift wishlists."
+    },
+    "/rooms/{roomId}/gameScores/{scoreId}": {
+      "schema": "GameScore",
+      "description": "Saved scores and best records across couple browser games."
+    }
+  }
+}

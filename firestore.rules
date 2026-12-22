@@ -1,0 +1,401 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Hardened Global Primitives ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isDateString(s) {
+      return s is string && s.size() == 10 && s.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isOptionalDateString(s) {
+      return s is string && (s.size() == 0 || (s.size() == 10 && s.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')));
+    }
+
+    function isRoomDocMember(data) {
+      return isSignedIn() && (data.partnerAId == request.auth.uid || data.partnerBId == request.auth.uid);
+    }
+
+    function isRoomMember(roomId) {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/rooms/$(roomId))
+        && (
+          get(/databases/$(database)/documents/rooms/$(roomId)).data.partnerAId == request.auth.uid
+          || get(/databases/$(database)/documents/rooms/$(roomId)).data.partnerBId == request.auth.uid
+        );
+    }
+
+    function isStringListBounded(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 16));
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['displayName', 'email', 'roomId', 'partnerRole', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['displayName', 'email', 'roomId', 'partnerRole', 'createdAt', 'updatedAt'])
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 120
+        && isValidId(data.roomId)
+        && data.partnerRole in ['a', 'b']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCoupleRoom(data) {
+      return data.keys().hasAll([
+          'name', 'ownerId', 'partnerAId', 'partnerBId', 'partnerAName', 'partnerBName',
+          'anniversaryDate', 'inviteCode', 'partnerAMood', 'partnerBMood',
+          'loveNoteText', 'loveNoteAuthor', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'ownerId', 'partnerAId', 'partnerBId', 'partnerAName', 'partnerBName',
+          'partnerABirthday', 'partnerBBirthday', 'relationshipType',
+          'partnerASetupDone', 'partnerBSetupDone',
+          'anniversaryDate', 'inviteCode', 'partnerAMood', 'partnerBMood',
+          'loveNoteText', 'loveNoteAuthor', 'createdAt', 'updatedAt'
+        ])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && isValidId(data.ownerId)
+        && isValidId(data.partnerAId)
+        && data.partnerBId is string && data.partnerBId.size() <= 128
+        && data.partnerAName is string && data.partnerAName.size() <= 40
+        && data.partnerBName is string && data.partnerBName.size() <= 40
+        && (!('partnerABirthday' in data) || isOptionalDateString(data.partnerABirthday))
+        && (!('partnerBBirthday' in data) || isOptionalDateString(data.partnerBBirthday))
+        && (!('relationshipType' in data) || data.relationshipType in ['dating', 'anniversary', 'wedding', 'custom'])
+        && (!('partnerASetupDone' in data) || data.partnerASetupDone is bool)
+        && (!('partnerBSetupDone' in data) || data.partnerBSetupDone is bool)
+        && isOptionalDateString(data.anniversaryDate)
+        && data.inviteCode is string && data.inviteCode.size() >= 6 && data.inviteCode.size() <= 16 && data.inviteCode.matches('^[A-Z0-9\\-]+$')
+        && data.partnerAMood is string && data.partnerAMood.size() <= 32
+        && data.partnerBMood is string && data.partnerBMood.size() <= 32
+        && data.loveNoteText is string && data.loveNoteText.size() <= 240
+        && data.loveNoteAuthor is string && data.loveNoteAuthor.size() <= 40
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMilestone(data) {
+      return data.keys().hasAll(['title', 'date', 'category', 'recurring', 'note', 'authorId', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'date', 'category', 'recurring', 'note', 'authorId', 'createdAt', 'updatedAt'])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 80
+        && isDateString(data.date)
+        && data.category in ['anniversary', 'trip', 'birthday', 'milestone']
+        && data.recurring is bool
+        && data.note is string && data.note.size() <= 160
+        && isValidId(data.authorId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDatePlan(data) {
+      return data.keys().hasAll(['title', 'vibe', 'budget', 'status', 'plannedDate', 'location', 'notes', 'authorId', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'vibe', 'budget', 'status', 'plannedDate', 'location', 'notes', 'authorId', 'createdAt', 'updatedAt'])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 100
+        && data.vibe in ['cozy', 'outdoors', 'foodie', 'creative', 'adventure']
+        && data.budget in ['Free', '$', '$$', '$$$']
+        && data.status in ['idea', 'planned', 'completed']
+        && isOptionalDateString(data.plannedDate)
+        && data.location is string && data.location.size() <= 100
+        && data.notes is string && data.notes.size() <= 240
+        && isValidId(data.authorId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSharedGoal(data) {
+      return data.keys().hasAll(['title', 'category', 'progress', 'ownerLabel', 'targetDate', 'completed', 'notes', 'authorId', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'category', 'progress', 'ownerLabel', 'targetDate', 'completed', 'notes', 'authorId', 'createdAt', 'updatedAt'])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 100
+        && data.category in ['travel', 'home', 'finance', 'wellness', 'fun']
+        && data.progress is int && data.progress >= 0 && data.progress <= 100
+        && data.ownerLabel in ['Both', 'Partner A', 'Partner B']
+        && isOptionalDateString(data.targetDate)
+        && data.completed is bool
+        && data.notes is string && data.notes.size() <= 240
+        && isValidId(data.authorId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSharedActivity(data) {
+      return data.keys().hasAll(['title', 'cadence', 'category', 'partnerADates', 'partnerBDates', 'authorId', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'cadence', 'category', 'partnerADates', 'partnerBDates', 'authorId', 'createdAt', 'updatedAt'])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 80
+        && data.cadence in ['daily', 'weekly']
+        && data.category in ['connection', 'wellness', 'home', 'play']
+        && isStringListBounded(data.partnerADates, 60)
+        && isStringListBounded(data.partnerBDates, 60)
+        && isValidId(data.authorId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMemoryItem(data) {
+      return data.keys().hasAll(['title', 'caption', 'date', 'location', 'tag', 'imageUrl', 'favorite', 'isPhotobox', 'authorId', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'caption', 'date', 'location', 'tag', 'imageUrl', 'favorite', 'isPhotobox', 'authorId', 'createdAt', 'updatedAt'])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 100
+        && data.caption is string && data.caption.size() <= 280
+        && isDateString(data.date)
+        && data.location is string && data.location.size() <= 80
+        && data.tag in ['travel', 'everyday', 'date', 'photobox', 'milestone']
+        && data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 160000
+        && data.favorite is bool
+        && data.isPhotobox is bool
+        && isValidId(data.authorId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPartnerPreferences(data) {
+      return data.keys().hasAll(['partnerRole', 'coffeeOrder', 'comfortMeal', 'flowersOrScent', 'allergies', 'sizes', 'wishlist', 'authorId', 'updatedAt'])
+        && data.keys().hasOnly(['partnerRole', 'coffeeOrder', 'comfortMeal', 'flowersOrScent', 'allergies', 'sizes', 'wishlist', 'authorId', 'updatedAt'])
+        && data.partnerRole in ['a', 'b']
+        && data.coffeeOrder is string && data.coffeeOrder.size() <= 120
+        && data.comfortMeal is string && data.comfortMeal.size() <= 120
+        && data.flowersOrScent is string && data.flowersOrScent.size() <= 120
+        && data.allergies is string && data.allergies.size() <= 120
+        && data.sizes is string && data.sizes.size() <= 120
+        && data.wishlist is string && data.wishlist.size() <= 240
+        && isValidId(data.authorId)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGameScore(data) {
+      return data.keys().hasAll(['gameId', 'partnerAWins', 'partnerBWins', 'drawsOrMatches', 'bestMoves', 'roundsPlayed', 'authorId', 'updatedAt'])
+        && data.keys().hasOnly(['gameId', 'partnerAWins', 'partnerBWins', 'drawsOrMatches', 'bestMoves', 'roundsPlayed', 'authorId', 'updatedAt'])
+        && data.gameId in ['would-you-rather', 'memory-match', 'tic-tac-toe', 'question-deck', 'monopoly', 'snakes', 'uno']
+        && data.partnerAWins is int && data.partnerAWins >= 0 && data.partnerAWins <= 100000
+        && data.partnerBWins is int && data.partnerBWins >= 0 && data.partnerBWins <= 100000
+        && data.drawsOrMatches is int && data.drawsOrMatches >= 0 && data.drawsOrMatches <= 100000
+        && data.bestMoves is int && data.bestMoves >= 0 && data.bestMoves <= 10000
+        && data.roundsPlayed is int && data.roundsPlayed >= 0 && data.roundsPlayed <= 100000
+        && isValidId(data.authorId)
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // Private User Profile (PII isolated to owner)
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+      allow create: if isVerified() && isValidId(userId) && request.auth.uid == userId
+        && isValidUserProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(userId) && request.auth.uid == userId
+        && isValidUserProfile(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'roomId', 'partnerRole', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Shared Couple Room (Master Gate Parent Document)
+    match /rooms/{roomId} {
+      // Knowing the unguessable roomId lets a partner preview/join via get; list is strictly scoped.
+      allow get: if isSignedIn() && isValidId(roomId) && isRoomDocMember(existing());
+      allow list: if isSignedIn() && (existing().partnerAId == request.auth.uid || existing().partnerBId == request.auth.uid);
+
+      allow create: if isVerified() && isValidId(roomId)
+        && isValidCoupleRoom(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().partnerAId == request.auth.uid
+        && incoming().partnerBId == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified() && isValidId(roomId)
+        && isValidCoupleRoom(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().partnerAId == existing().partnerAId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Partner B joining an open room
+          (existing().partnerBId == '' && incoming().partnerBId == request.auth.uid
+            && request.auth.uid != existing().partnerAId
+            && incoming().diff(existing()).affectedKeys().hasOnly(['partnerBId', 'partnerBName', 'updatedAt'])) ||
+          // Action 2: Partner A editing their own profile and shared milestone settings
+          (request.auth.uid == existing().partnerAId
+            && incoming().partnerBId == existing().partnerBId
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'partnerAName', 'partnerABirthday', 'relationshipType',
+              'anniversaryDate', 'partnerASetupDone', 'partnerAMood',
+              'loveNoteText', 'loveNoteAuthor', 'updatedAt'
+            ])) ||
+          // Action 3: Partner B editing only their own profile & mood (cannot edit Partner A's name or shared dates)
+          (request.auth.uid == existing().partnerBId
+            && incoming().partnerBId == existing().partnerBId
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'partnerBName', 'partnerBBirthday', 'partnerBSetupDone',
+              'partnerBMood', 'loveNoteText', 'loveNoteAuthor', 'updatedAt'
+            ]))
+        );
+
+      allow delete: if false;
+
+      // Subcollection: Milestones
+      match /milestones/{milestoneId} {
+        allow get: if isSignedIn() && isValidId(roomId) && isValidId(milestoneId) && isRoomMember(roomId);
+        allow list: if isSignedIn() && isValidId(roomId) && isRoomMember(roomId);
+        allow create: if isVerified() && isValidId(roomId) && isValidId(milestoneId)
+          && isValidMilestone(incoming())
+          && incoming().authorId == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && isRoomMember(roomId);
+        allow update: if isVerified() && isValidId(roomId) && isValidId(milestoneId)
+          && isValidMilestone(incoming())
+          && incoming().authorId == existing().authorId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'date', 'category', 'recurring', 'note', 'updatedAt'])
+          && isRoomMember(roomId);
+        allow delete: if isVerified() && isValidId(roomId) && isValidId(milestoneId) && isRoomMember(roomId);
+      }
+
+      // Subcollection: Date Plans
+      match /dates/{dateId} {
+        allow get: if isSignedIn() && isValidId(roomId) && isValidId(dateId) && isRoomMember(roomId);
+        allow list: if isSignedIn() && isValidId(roomId) && isRoomMember(roomId);
+        allow create: if isVerified() && isValidId(roomId) && isValidId(dateId)
+          && isValidDatePlan(incoming())
+          && incoming().authorId == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && isRoomMember(roomId);
+        allow update: if isVerified() && isValidId(roomId) && isValidId(dateId)
+          && isValidDatePlan(incoming())
+          && incoming().authorId == existing().authorId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'vibe', 'budget', 'status', 'plannedDate', 'location', 'notes', 'updatedAt'])
+          && isRoomMember(roomId);
+        allow delete: if isVerified() && isValidId(roomId) && isValidId(dateId) && isRoomMember(roomId);
+      }
+
+      // Subcollection: Shared Goals
+      match /goals/{goalId} {
+        allow get: if isSignedIn() && isValidId(roomId) && isValidId(goalId) && isRoomMember(roomId);
+        allow list: if isSignedIn() && isValidId(roomId) && isRoomMember(roomId);
+        allow create: if isVerified() && isValidId(roomId) && isValidId(goalId)
+          && isValidSharedGoal(incoming())
+          && incoming().authorId == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && isRoomMember(roomId);
+        allow update: if isVerified() && isValidId(roomId) && isValidId(goalId)
+          && isValidSharedGoal(incoming())
+          && incoming().authorId == existing().authorId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'progress', 'ownerLabel', 'targetDate', 'completed', 'notes', 'updatedAt'])
+          && isRoomMember(roomId);
+        allow delete: if isVerified() && isValidId(roomId) && isValidId(goalId) && isRoomMember(roomId);
+      }
+
+      // Subcollection: Shared Activities
+      match /activities/{activityId} {
+        allow get: if isSignedIn() && isValidId(roomId) && isValidId(activityId) && isRoomMember(roomId);
+        allow list: if isSignedIn() && isValidId(roomId) && isRoomMember(roomId);
+        allow create: if isVerified() && isValidId(roomId) && isValidId(activityId)
+          && isValidSharedActivity(incoming())
+          && incoming().authorId == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && isRoomMember(roomId);
+        allow update: if isVerified() && isValidId(roomId) && isValidId(activityId)
+          && isValidSharedActivity(incoming())
+          && incoming().authorId == existing().authorId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'cadence', 'category', 'partnerADates', 'partnerBDates', 'updatedAt'])
+          && isRoomMember(roomId);
+        allow delete: if isVerified() && isValidId(roomId) && isValidId(activityId) && isRoomMember(roomId);
+      }
+
+      // Subcollection: Shared Photo Memories & Photobox Strips
+      match /memories/{memoryId} {
+        allow get: if isSignedIn() && isValidId(roomId) && isValidId(memoryId) && isRoomMember(roomId);
+        allow list: if isSignedIn() && isValidId(roomId) && isRoomMember(roomId);
+        allow create: if isVerified() && isValidId(roomId) && isValidId(memoryId)
+          && isValidMemoryItem(incoming())
+          && incoming().authorId == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && isRoomMember(roomId);
+        allow update: if isVerified() && isValidId(roomId) && isValidId(memoryId)
+          && isValidMemoryItem(incoming())
+          && incoming().authorId == existing().authorId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'caption', 'date', 'location', 'tag', 'favorite', 'updatedAt'])
+          && isRoomMember(roomId);
+        allow delete: if isVerified() && isValidId(roomId) && isValidId(memoryId) && isRoomMember(roomId);
+      }
+
+      // Subcollection: Know Me Partner Preferences
+      match /preferences/{prefId} {
+        allow get: if isSignedIn() && isValidId(roomId) && isValidId(prefId) && isRoomMember(roomId);
+        allow list: if isSignedIn() && isValidId(roomId) && isRoomMember(roomId);
+        allow create: if isVerified() && isValidId(roomId) && isValidId(prefId)
+          && isValidPartnerPreferences(incoming())
+          && incoming().authorId == request.auth.uid
+          && incoming().updatedAt == request.time
+          && isRoomMember(roomId);
+        allow update: if isVerified() && isValidId(roomId) && isValidId(prefId)
+          && isValidPartnerPreferences(incoming())
+          && incoming().authorId == existing().authorId
+          && incoming().partnerRole == existing().partnerRole
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['coffeeOrder', 'comfortMeal', 'flowersOrScent', 'allergies', 'sizes', 'wishlist', 'updatedAt'])
+          && isRoomMember(roomId);
+        allow delete: if false;
+      }
+
+      // Subcollection: Game Scores
+      match /gameScores/{scoreId} {
+        allow get: if isSignedIn() && isValidId(roomId) && isValidId(scoreId) && isRoomMember(roomId);
+        allow list: if isSignedIn() && isValidId(roomId) && isRoomMember(roomId);
+        allow create: if isVerified() && isValidId(roomId) && isValidId(scoreId)
+          && isValidGameScore(incoming())
+          && incoming().authorId == request.auth.uid
+          && incoming().updatedAt == request.time
+          && isRoomMember(roomId);
+        allow update: if isVerified() && isValidId(roomId) && isValidId(scoreId)
+          && isValidGameScore(incoming())
+          && incoming().gameId == existing().gameId
+          && incoming().authorId == existing().authorId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['partnerAWins', 'partnerBWins', 'drawsOrMatches', 'bestMoves', 'roundsPlayed', 'updatedAt'])
+          && isRoomMember(roomId);
+        allow delete: if false;
+      }
+    }
+  }
+}

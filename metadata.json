@@ -1,0 +1,6 @@
+{
+  "name": "Kindred",
+  "description": "A warm, shared digital home for couples with browser games, habit tracking, goal sharing, anniversary countdowns, date planning, a photo memory wall, and a live digital photobox.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
