@@ -706,6 +706,7 @@ export async function createDuoSession(params: {
   layout: PhotoboxLayoutId;
   frameId: PhotoboxFrameId;
   caption: string;
+  subtext?: string;
 }): Promise<DuoPhotoboxSession> {
   // Retry up to 4 times on the remote chance of a generated code collision
   let code = generateDuoCode();
@@ -731,6 +732,7 @@ export async function createDuoSession(params: {
     layout: params.layout,
     frameId: params.frameId,
     caption: params.caption.slice(0, 42),
+    subtext: (params.subtext ?? '').slice(0, 42),
   };
   try {
     await setDoc(doc(db, 'duoPhotobox', code), {
@@ -777,6 +779,7 @@ export async function joinDuoSession(params: {
       layout: raw.layout === 'grid' ? 'grid' : 'strip',
       frameId: (['white', 'obsidian', 'blush', 'sage'].includes(String(raw.frameId)) ? String(raw.frameId) : 'white') as PhotoboxFrameId,
       caption: String(raw.caption || ''),
+      subtext: typeof raw.subtext === 'string' ? raw.subtext : undefined,
     });
 
     if (d.hostId === params.userId) {
@@ -835,6 +838,7 @@ export function subscribeDuoSession(
         layout: raw.layout === 'grid' ? 'grid' : 'strip',
         frameId: (['white', 'obsidian', 'blush', 'sage'].includes(String(raw.frameId)) ? String(raw.frameId) : 'white') as PhotoboxFrameId,
         caption: String(raw.caption || ''),
+        subtext: typeof raw.subtext === 'string' ? raw.subtext : undefined,
       });
     },
     (err) => onError(err)
@@ -867,7 +871,7 @@ export function subscribeDuoFrames(
 
 export async function updateDuoSession(
   code: string,
-  patch: Partial<Pick<DuoPhotoboxSession, 'status' | 'countdownSec' | 'mode' | 'currentSlot' | 'captureAtMs' | 'triggerNonce' | 'filterId' | 'layout' | 'frameId' | 'caption' | 'guestName'>>
+  patch: Partial<Pick<DuoPhotoboxSession, 'status' | 'countdownSec' | 'mode' | 'currentSlot' | 'captureAtMs' | 'triggerNonce' | 'filterId' | 'layout' | 'frameId' | 'caption' | 'subtext' | 'guestName'>>
 ): Promise<void> {
   const path = `duoPhotobox/${code}`;
   try {

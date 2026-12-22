@@ -381,6 +381,14 @@ export interface TranslationDict {
   duoHostControlledNote: string;
   duoSyncedNotice: string;
   duoSessionEnded: string;
+  stripSubtextLabel: string;
+  stripCaptionPh: string;
+  stripSubtextPh: string;
+  presetDate: string;
+  presetDayWord: string;
+  presetHide: string;
+  tapToEditText: string;
+  doneEditing: string;
 
   // Room modal
   roomSettingsTitle: string;
@@ -814,6 +822,14 @@ const en: TranslationDict = {
   duoHostControlledNote: 'Host picks filter, frame, layout, and timer. Both can trigger shots.',
   duoSyncedNotice: 'Live sync active — countdown and shutter fire together on both devices.',
   duoSessionEnded: 'The host ended this Duo session.',
+  stripSubtextLabel: 'Bottom line (date / note)',
+  stripCaptionPh: 'Names or custom title…',
+  stripSubtextPh: 'Date, place, or short note…',
+  presetDate: 'Date',
+  presetDayWord: 'Day',
+  presetHide: 'Hide',
+  tapToEditText: 'Tap to edit',
+  doneEditing: 'Done',
 
   roomSettingsTitle: 'Room & settings',
   roomModalSubLocal: 'Running in live demo mode. Sign in to sync across devices.',
@@ -1246,6 +1262,14 @@ const id: TranslationDict = {
   duoHostControlledNote: 'Host mengatur filter, bingkai, tata letak, dan timer. Keduanya bisa menekan jepret.',
   duoSyncedNotice: 'Sinkron aktif — hitung mundur dan jepret berjalan bersamaan di kedua perangkat.',
   duoSessionEnded: 'Host telah mengakhiri sesi Duo ini.',
+  stripSubtextLabel: 'Baris bawah (tanggal / catatan)',
+  stripCaptionPh: 'Nama atau teks bebas…',
+  stripSubtextPh: 'Tanggal, lokasi, atau catatan…',
+  presetDate: 'Tanggal',
+  presetDayWord: 'Hari ke-',
+  presetHide: 'Sembunyikan',
+  tapToEditText: 'Ketuk untuk ubah',
+  doneEditing: 'Selesai',
 
   roomSettingsTitle: 'Ruang & pengaturan',
   roomModalSubLocal: 'Berjalan dalam mode demo langsung. Masuk untuk sinkronisasi antar perangkat.',
@@ -1678,6 +1702,14 @@ const es: TranslationDict = {
   duoHostControlledNote: 'El anfitrión elige filtro, marco, diseño y temporizador. Ambos pueden disparar.',
   duoSyncedNotice: 'Sincronización activa: la cuenta atrás y el obturador se disparan a la vez.',
   duoSessionEnded: 'El anfitrión cerró esta sesión Duo.',
+  stripSubtextLabel: 'Línea inferior (fecha / nota)',
+  stripCaptionPh: 'Nombres o título libre…',
+  stripSubtextPh: 'Fecha, lugar o nota…',
+  presetDate: 'Fecha',
+  presetDayWord: 'Día',
+  presetHide: 'Ocultar',
+  tapToEditText: 'Toca para editar',
+  doneEditing: 'Listo',
 
   roomSettingsTitle: 'Sala y ajustes',
   roomModalSubLocal: 'En modo demo. Inicia sesión para sincronizar.',
@@ -2110,6 +2142,14 @@ const ja: TranslationDict = {
   duoHostControlledNote: 'フィルター・枠・レイアウト・タイマーはホストが設定します。撮影開始はどちらからでも可能です。',
   duoSyncedNotice: 'ライブ同期中 — カウントダウンとシャッターが2台同時に動きます。',
   duoSessionEnded: 'ホストがDuoセッションを終了しました。',
+  stripSubtextLabel: '下の行（日付・メモ）',
+  stripCaptionPh: '名前や好きなテキスト…',
+  stripSubtextPh: '日付・場所・ひとこと…',
+  presetDate: '日付',
+  presetDayWord: '日目',
+  presetHide: '非表示',
+  tapToEditText: 'タップして編集',
+  doneEditing: '完了',
 
   roomSettingsTitle: 'ルーム設定',
   roomModalSubLocal: 'ライブデモモードです。同期するにはログインしてください。',

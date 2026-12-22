@@ -5,6 +5,7 @@ import {
   Copy,
   Download,
   LogOut,
+  Pencil,
   RotateCcw,
   Save,
   Square,
@@ -25,7 +26,7 @@ import type {
 } from '../types';
 import type { TranslationDict } from '../i18n/translations';
 import { EDITORIAL_IMAGES } from '../data/seed';
-import { formatShortDate, todayIso } from '../utils/rules';
+import { computeDaysTogether, formatShortDate, todayIso } from '../utils/rules';
 import {
   PHOTOBOX_COUNTDOWN_OPTIONS,
   computeRemainingSeconds,
@@ -132,6 +133,8 @@ export function PhotoboxView({ room, userId, myName, isDemo, t, onSaveToWall }: 
   ];
 
   const defaultCaption = [room.partnerAName, room.partnerBName].filter(Boolean).join(' & ') || 'Kindred';
+  const defaultDateText = formatShortDate(todayIso());
+  const daysTogetherCount = room.anniversaryDate ? computeDaysTogether(room.anniversaryDate) : 0;
   const effectiveUid = userId || 'demo-local-user';
   const effectiveName = (myName || room.partnerAName || 'Partner').slice(0, 40);
 
@@ -143,6 +146,8 @@ export function PhotoboxView({ room, userId, myName, isDemo, t, onSaveToWall }: 
   const [filterId, setFilterId] = useState<PhotoboxFilterId>('warm');
   const [frameId, setFrameId] = useState<PhotoboxFrameId>('white');
   const [caption, setCaption] = useState(defaultCaption);
+  const [subtext, setSubtext] = useState(defaultDateText);
+  const [editingStripText, setEditingStripText] = useState(false);
   const [frames, setFrames] = useState<string[]>([]);
   const [countdown, setCountdown] = useState<number | null>(null);
   const [countdownTotal, setCountdownTotal] = useState<number>(5);
@@ -169,6 +174,29 @@ export function PhotoboxView({ room, userId, myName, isDemo, t, onSaveToWall }: 
   const effectiveLayout = isDuoActive && duoSession ? duoSession.layout : layout;
   const effectiveCountdownSec = isDuoActive && duoSession ? duoSession.countdownSec : countdownSec;
   const effectiveCaption = isDuoActive && duoSession && !isDuoHost ? duoSession.caption : caption;
+  const effectiveSubtext =
+    isDuoActive && duoSession && !isDuoHost
+      ? (duoSession.subtext !== undefined ? duoSession.subtext : defaultDateText)
+      : subtext;
+
+  // Build deduplicated quick preset choices for strip title & bottom line
+  const captionPresets: string[] = Array.from(
+    new Set(
+      [
+        defaultCaption,
+        room.partnerAName?.trim(),
+        room.partnerBName?.trim(),
+        'Kindred',
+      ].filter((v): v is string => Boolean(v && v.length > 0))
+    )
+  );
+  const subtextPresets: Array<{ label: string; value: string }> = [
+    { label: t.presetDate, value: defaultDateText },
+    ...(daysTogetherCount > 0
+      ? [{ label: `${t.presetDayWord} ${daysTogetherCount.toLocaleString()}`, value: `${t.presetDayWord} ${daysTogetherCount.toLocaleString()}` }]
+      : []),
+    { label: t.presetHide, value: '' },
+  ];
 
   const activeFilter = filters.find((f) => f.id === effectiveFilterId) || filters[0];
   const activeFrame = frameStyles.find((f) => f.id === effectiveFrameId) || frameStyles[0];
@@ -636,6 +664,7 @@ export function PhotoboxView({ room, userId, myName, isDemo, t, onSaveToWall }: 
           layout,
           frameId,
           caption,
+          subtext,
         });
         setDuoSession(created);
         setDuoRole('host');
@@ -658,6 +687,7 @@ export function PhotoboxView({ room, userId, myName, isDemo, t, onSaveToWall }: 
           layout,
           frameId,
           caption,
+          subtext,
         };
         setDuoSession(created);
         setDuoRole('host');
@@ -763,22 +793,26 @@ export function PhotoboxView({ room, userId, myName, isDemo, t, onSaveToWall }: 
   };
 
   const updateControl = (
-    patch: Partial<Pick<DuoPhotoboxSession, 'countdownSec' | 'filterId' | 'layout' | 'frameId' | 'caption'>>
+    patch: Partial<Pick<DuoPhotoboxSession, 'countdownSec' | 'filterId' | 'layout' | 'frameId' | 'caption' | 'subtext'>>
   ) => {
     if (patch.countdownSec !== undefined) setCountdownSec(patch.countdownSec);
     if (patch.filterId !== undefined) setFilterId(patch.filterId);
     if (patch.layout !== undefined) setLayout(patch.layout);
     if (patch.frameId !== undefined) setFrameId(patch.frameId);
     if (patch.caption !== undefined) setCaption(patch.caption);
+    if (patch.subtext !== undefined) setSubtext(patch.subtext);
 
     if (isDuoActive && duoSession && isDuoHost) {
-      if (patch.caption !== undefined) {
+      if (patch.caption !== undefined || patch.subtext !== undefined) {
+        const textPatch: { caption?: string; subtext?: string } = {};
+        if (patch.caption !== undefined) textPatch.caption = patch.caption.slice(0, 42);
+        if (patch.subtext !== undefined) textPatch.subtext = patch.subtext.slice(0, 42);
         if (captionDebounceRef.current) window.clearTimeout(captionDebounceRef.current);
         captionDebounceRef.current = window.setTimeout(() => {
           if (isCloudDuo) {
-            void updateDuoSession(duoSession.code, { caption: patch.caption!.slice(0, 42) });
+            void updateDuoSession(duoSession.code, textPatch);
           } else {
-            const updated = { ...duoSession, caption: patch.caption!.slice(0, 42) };
+            const updated = { ...duoSession, ...textPatch };
             setDuoSession(updated);
             persistDemoSession(updated);
           }
@@ -872,15 +906,28 @@ export function PhotoboxView({ room, userId, myName, isDemo, t, onSaveToWall }: 
       }
     }
 
+    const topText = effectiveCaption.trim().slice(0, 42);
+    const botText = effectiveSubtext.trim().slice(0, 42);
     ctx.fillStyle = activeFrame.text;
     ctx.textAlign = 'center';
     const fontSize = Math.max(12, Math.round(targetWidth * 0.045));
-    ctx.font = `600 ${fontSize}px Georgia, serif`;
-    ctx.fillText(effectiveCaption.slice(0, 42) || t.photoboxTitle, canvas.width / 2, canvas.height - footerH * 0.52);
-    ctx.font = `400 ${Math.max(10, Math.round(targetWidth * 0.028))}px sans-serif`;
-    ctx.globalAlpha = 0.72;
-    ctx.fillText(formatShortDate(todayIso()), canvas.width / 2, canvas.height - footerH * 0.22);
-    ctx.globalAlpha = 1;
+    const subSize = Math.max(10, Math.round(targetWidth * 0.028));
+    if (topText && botText) {
+      ctx.font = `600 ${fontSize}px Georgia, serif`;
+      ctx.fillText(topText, canvas.width / 2, canvas.height - footerH * 0.52);
+      ctx.font = `400 ${subSize}px sans-serif`;
+      ctx.globalAlpha = 0.72;
+      ctx.fillText(botText, canvas.width / 2, canvas.height - footerH * 0.22);
+      ctx.globalAlpha = 1;
+    } else if (topText) {
+      ctx.font = `600 ${fontSize}px Georgia, serif`;
+      ctx.fillText(topText, canvas.width / 2, canvas.height - footerH * 0.36);
+    } else if (botText) {
+      ctx.font = `400 ${subSize}px sans-serif`;
+      ctx.globalAlpha = 0.8;
+      ctx.fillText(botText, canvas.width / 2, canvas.height - footerH * 0.38);
+      ctx.globalAlpha = 1;
+    }
 
     return canvas.toDataURL('image/jpeg', quality);
   };
@@ -1236,10 +1283,10 @@ export function PhotoboxView({ room, userId, myName, isDemo, t, onSaveToWall }: 
               {controlsLocked && (
                 <p className="text-xs text-[#5c5b57]">{t.duoHostControlledNote}</p>
               )}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-4">
                 <div className="space-y-2">
                   <div className="text-xs font-medium text-[#5c5b57]">{t.layoutLabel}</div>
-                  <div className="flex gap-1.5 p-1 bg-[#f7f7f5] rounded-lg">
+                  <div className="flex gap-1.5 p-1 bg-[#f7f7f5] rounded-lg max-w-xs">
                     {(['strip', 'grid'] as const).map((l) => (
                       <button
                         key={l}
@@ -1256,17 +1303,84 @@ export function PhotoboxView({ room, userId, myName, isDemo, t, onSaveToWall }: 
                   </div>
                 </div>
 
-                <label className="block space-y-2">
-                  <span className="text-xs font-medium text-[#5c5b57]">{t.stripCaptionLabel}</span>
-                  <input
-                    type="text"
-                    disabled={controlsLocked}
-                    value={effectiveCaption}
-                    onChange={(e) => updateControl({ caption: e.target.value })}
-                    maxLength={42}
-                    className="w-full px-3 py-1.5 text-sm bg-[#f7f7f5] border border-[#e4e3dd] rounded-lg focus:outline-none focus:border-[#1c1c1a] disabled:opacity-60"
-                  />
-                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <label className="block space-y-1.5">
+                      <span className="text-xs font-medium text-[#5c5b57]">{t.stripCaptionLabel}</span>
+                      <input
+                        type="text"
+                        disabled={controlsLocked}
+                        value={effectiveCaption}
+                        placeholder={t.stripCaptionPh}
+                        onChange={(e) => updateControl({ caption: e.target.value })}
+                        maxLength={42}
+                        className="w-full px-3 py-1.5 text-sm bg-[#f7f7f5] border border-[#e4e3dd] rounded-lg focus:outline-none focus:border-[#1c1c1a] disabled:opacity-60"
+                      />
+                    </label>
+                    {!controlsLocked && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {captionPresets.map((preset) => (
+                          <button
+                            key={preset}
+                            type="button"
+                            onClick={() => updateControl({ caption: preset.slice(0, 42) })}
+                            className={`px-2 py-0.5 text-[11px] rounded-md border cursor-pointer transition-colors ${
+                              effectiveCaption === preset
+                                ? 'border-[#1c1c1a] bg-[#1c1c1a] text-white'
+                                : 'border-[#e4e3dd] bg-white text-[#5c5b57] hover:text-[#1c1c1a]'
+                            }`}
+                          >
+                            {preset}
+                          </button>
+                        ))}
+                        <button
+                          type="button"
+                          onClick={() => updateControl({ caption: '' })}
+                          className={`px-2 py-0.5 text-[11px] rounded-md border cursor-pointer transition-colors ${
+                            effectiveCaption === ''
+                              ? 'border-[#1c1c1a] bg-[#1c1c1a] text-white'
+                              : 'border-[#e4e3dd] bg-white text-[#5c5b57] hover:text-[#1c1c1a]'
+                          }`}
+                        >
+                          {t.presetHide}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="block space-y-1.5">
+                      <span className="text-xs font-medium text-[#5c5b57]">{t.stripSubtextLabel}</span>
+                      <input
+                        type="text"
+                        disabled={controlsLocked}
+                        value={effectiveSubtext}
+                        placeholder={t.stripSubtextPh}
+                        onChange={(e) => updateControl({ subtext: e.target.value })}
+                        maxLength={42}
+                        className="w-full px-3 py-1.5 text-sm bg-[#f7f7f5] border border-[#e4e3dd] rounded-lg focus:outline-none focus:border-[#1c1c1a] disabled:opacity-60"
+                      />
+                    </label>
+                    {!controlsLocked && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {subtextPresets.map((preset) => (
+                          <button
+                            key={preset.label}
+                            type="button"
+                            onClick={() => updateControl({ subtext: preset.value.slice(0, 42) })}
+                            className={`px-2 py-0.5 text-[11px] rounded-md border cursor-pointer transition-colors ${
+                              effectiveSubtext === preset.value
+                                ? 'border-[#1c1c1a] bg-[#1c1c1a] text-white'
+                                : 'border-[#e4e3dd] bg-white text-[#5c5b57] hover:text-[#1c1c1a]'
+                            }`}
+                          >
+                            {preset.label}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
               </div>
 
               <div className="space-y-2">
@@ -1399,8 +1513,64 @@ export function PhotoboxView({ room, userId, myName, isDemo, t, onSaveToWall }: 
               </div>
 
               <div className="pt-3 pb-0.5 text-center">
-                <div className="font-display text-sm font-semibold">{effectiveCaption || t.photoboxTitle}</div>
-                <div className="text-[11px] opacity-70 tabular-nums">{formatShortDate(todayIso())}</div>
+                {editingStripText && !controlsLocked ? (
+                  <div className="space-y-2 text-left rounded-lg border border-black/15 p-2 bg-black/5">
+                    <input
+                      type="text"
+                      value={effectiveCaption}
+                      placeholder={t.stripCaptionPh}
+                      onChange={(e) => updateControl({ caption: e.target.value })}
+                      maxLength={42}
+                      autoFocus
+                      className="w-full px-2 py-1 text-xs font-semibold text-center rounded border border-black/15 bg-white text-[#1c1c1a] focus:outline-none focus:border-[#1c1c1a]"
+                    />
+                    <input
+                      type="text"
+                      value={effectiveSubtext}
+                      placeholder={t.stripSubtextPh}
+                      onChange={(e) => updateControl({ subtext: e.target.value })}
+                      maxLength={42}
+                      className="w-full px-2 py-1 text-[11px] text-center rounded border border-black/15 bg-white text-[#1c1c1a] focus:outline-none focus:border-[#1c1c1a]"
+                    />
+                    <div className="flex justify-center pt-0.5">
+                      <button
+                        type="button"
+                        onClick={() => setEditingStripText(false)}
+                        className="px-3 py-1 text-[11px] font-medium rounded-md bg-[#1c1c1a] text-white cursor-pointer"
+                      >
+                        {t.doneEditing}
+                      </button>
+                    </div>
+                  </div>
+                ) : controlsLocked ? (
+                  <div className="py-0.5">
+                    {effectiveCaption && (
+                      <div className="font-display text-sm font-semibold">{effectiveCaption}</div>
+                    )}
+                    {effectiveSubtext && (
+                      <div className="text-[11px] opacity-70 tabular-nums">{effectiveSubtext}</div>
+                    )}
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    data-testid="strip-footer-edit-btn"
+                    onClick={() => setEditingStripText(true)}
+                    title={t.tapToEditText}
+                    className="group w-full rounded-lg px-2 py-1.5 hover:bg-black/5 transition-colors cursor-pointer"
+                  >
+                    {effectiveCaption ? (
+                      <div className="font-display text-sm font-semibold leading-snug">{effectiveCaption}</div>
+                    ) : null}
+                    {effectiveSubtext ? (
+                      <div className="text-[11px] opacity-70 tabular-nums leading-snug">{effectiveSubtext}</div>
+                    ) : null}
+                    <div className="mt-1 inline-flex items-center gap-1 text-[10px] opacity-55 group-hover:opacity-90 transition-opacity">
+                      <Pencil className="w-2.5 h-2.5" />
+                      {t.tapToEditText}
+                    </div>
+                  </button>
+                )}
               </div>
             </div>
           </aside>

@@ -152,6 +152,7 @@ export interface DuoPhotoboxSession {
   layout: PhotoboxLayoutId;
   frameId: PhotoboxFrameId;
   caption: string;
+  subtext?: string;
 }
 
 export interface DuoPhotoboxFrame {

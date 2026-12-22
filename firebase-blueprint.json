@@ -181,6 +181,7 @@
         "layout": { "type": "string", "enum": ["strip", "grid"] },
         "frameId": { "type": "string", "enum": ["white", "obsidian", "blush", "sage"] },
         "caption": { "type": "string", "maxLength": 42 },
+        "subtext": { "type": "string", "maxLength": 42 },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },

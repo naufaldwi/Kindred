@@ -417,7 +417,7 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'code', 'hostId', 'hostName', 'guestId', 'guestName', 'status',
           'countdownSec', 'mode', 'currentSlot', 'captureAtMs', 'triggerNonce',
-          'filterId', 'layout', 'frameId', 'caption', 'createdAt', 'updatedAt'
+          'filterId', 'layout', 'frameId', 'caption', 'subtext', 'createdAt', 'updatedAt'
         ])
         && data.code is string && data.code.size() == 10 && data.code.matches('^DUO-[A-Z0-9]{6}$')
         && isValidId(data.hostId)
@@ -434,6 +434,7 @@ service cloud.firestore {
         && data.layout in ['strip', 'grid']
         && data.frameId in ['white', 'obsidian', 'blush', 'sage']
         && data.caption is string && data.caption.size() <= 42
+        && (!('subtext' in data) || (data.subtext is string && data.subtext.size() <= 42))
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -480,7 +481,7 @@ service cloud.firestore {
             && incoming().guestId == existing().guestId
             && incoming().diff(existing()).affectedKeys().hasOnly([
               'status', 'countdownSec', 'mode', 'currentSlot', 'captureAtMs',
-              'triggerNonce', 'filterId', 'layout', 'frameId', 'caption', 'updatedAt'
+              'triggerNonce', 'filterId', 'layout', 'frameId', 'caption', 'subtext', 'updatedAt'
             ])) ||
           // Action 3: Guest updates own name or triggers countdown/ready state
           (request.auth.uid == existing().guestId
