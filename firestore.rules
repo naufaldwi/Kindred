@@ -450,9 +450,12 @@ service cloud.firestore {
     }
 
     match /duoPhotobox/{sessionCode} {
-      // Exact code lookup only: open lobby allows a verified partner to inspect & join; once paired, restricted to host & guest.
+      // Exact code lookup only: allows checking if a code exists, open lobby inspection, and paired host/guest access.
       allow get: if isSignedIn() && isValidId(sessionCode)
-        && (existing().hostId == request.auth.uid || existing().guestId == request.auth.uid || existing().guestId == '');
+        && (resource == null
+          || existing().hostId == request.auth.uid
+          || existing().guestId == request.auth.uid
+          || existing().guestId == '');
       allow list: if false;
 
       allow create: if isVerified() && isValidId(sessionCode)

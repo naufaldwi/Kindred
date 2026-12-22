@@ -710,31 +710,39 @@ export async function createDuoSession(params: {
 }): Promise<DuoPhotoboxSession> {
   // Retry up to 4 times on the remote chance of a generated code collision
   let code = generateDuoCode();
-  for (let attempt = 0; attempt < 4; attempt += 1) {
-    const existing = await withOfflineRetry(() => getDoc(doc(db, 'duoPhotobox', code)));
-    if (!existing.exists()) break;
-    code = generateDuoCode();
-  }
-  const path = `duoPhotobox/${code}`;
-  const session: DuoPhotoboxSession = {
-    code,
-    hostId: params.hostId,
-    hostName: (params.hostName.trim() || 'Host').slice(0, 40),
-    guestId: '',
-    guestName: '',
-    status: 'waiting',
-    countdownSec: params.countdownSec,
-    mode: 'sequence',
-    currentSlot: 0,
-    captureAtMs: 0,
-    triggerNonce: 0,
-    filterId: params.filterId,
-    layout: params.layout,
-    frameId: params.frameId,
-    caption: params.caption.slice(0, 42),
-    subtext: (params.subtext ?? '').slice(0, 42),
-  };
+  let path = `duoPhotobox/${code}`;
   try {
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      try {
+        const existing = await withOfflineRetry(() => getDoc(doc(db, 'duoPhotobox', code)));
+        if (!existing.exists()) break;
+      } catch (probeErr) {
+        if (isOfflineError(probeErr)) throw probeErr;
+        // Occupied/inaccessible random code — retry with a fresh code
+      }
+      code = generateDuoCode();
+      path = `duoPhotobox/${code}`;
+    }
+
+    const session: DuoPhotoboxSession = {
+      code,
+      hostId: params.hostId,
+      hostName: (params.hostName.trim() || 'Host').slice(0, 40),
+      guestId: '',
+      guestName: '',
+      status: 'waiting',
+      countdownSec: params.countdownSec,
+      mode: 'sequence',
+      currentSlot: 0,
+      captureAtMs: 0,
+      triggerNonce: 0,
+      filterId: params.filterId,
+      layout: params.layout,
+      frameId: params.frameId,
+      caption: params.caption.slice(0, 42),
+      subtext: (params.subtext ?? '').slice(0, 42),
+    };
+
     await setDoc(doc(db, 'duoPhotobox', code), {
       ...session,
       createdAt: serverTimestamp(),
