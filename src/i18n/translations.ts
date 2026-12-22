@@ -351,6 +351,36 @@ export interface TranslationDict {
   frameObsidian: string;
   frameBlush: string;
   frameSage: string;
+  photoboxModeLabel: string;
+  modeSolo: string;
+  modeDuo: string;
+  countdownLabel: string;
+  cancelTimer: string;
+  duoSubtitle: string;
+  duoHostHeading: string;
+  duoHostDesc: string;
+  duoHostBtn: string;
+  duoJoinHeading: string;
+  duoJoinDesc: string;
+  duoCodePlaceholder: string;
+  duoJoinBtn: string;
+  duoSessionCode: string;
+  duoWaitingPartner: string;
+  duoPartnerConnected: string;
+  duoHostRole: string;
+  duoGuestRole: string;
+  duoLeaveBtn: string;
+  duoEndBtn: string;
+  duoStart4Shot: string;
+  duoSnap1Shot: string;
+  duoErrInvalid: string;
+  duoErrNotFound: string;
+  duoErrFull: string;
+  duoDemoHint: string;
+  duoWaitingFrame: string;
+  duoHostControlledNote: string;
+  duoSyncedNotice: string;
+  duoSessionEnded: string;
 
   // Room modal
   roomSettingsTitle: string;
@@ -754,6 +784,36 @@ const en: TranslationDict = {
   frameObsidian: 'Obsidian',
   frameBlush: 'Blush Linen',
   frameSage: 'Sage',
+  photoboxModeLabel: 'Mode',
+  modeSolo: 'Solo',
+  modeDuo: 'Duo',
+  countdownLabel: 'Countdown',
+  cancelTimer: 'Stop',
+  duoSubtitle: 'Pair two devices with a unique code to shoot together side-by-side.',
+  duoHostHeading: 'Host a Duo session',
+  duoHostDesc: 'Create a unique code and share it with your partner to connect.',
+  duoHostBtn: 'Host & generate code',
+  duoJoinHeading: 'Join with host code',
+  duoJoinDesc: 'Enter the unique code shown on your partner’s screen.',
+  duoCodePlaceholder: 'DUO-XXXXXX',
+  duoJoinBtn: 'Join Duo',
+  duoSessionCode: 'Session code',
+  duoWaitingPartner: 'Waiting for your partner to join…',
+  duoPartnerConnected: 'Partner connected',
+  duoHostRole: 'Host',
+  duoGuestRole: 'Guest',
+  duoLeaveBtn: 'Leave Duo',
+  duoEndBtn: 'End session',
+  duoStart4Shot: 'Shoot Duo 4-frame',
+  duoSnap1Shot: 'Snap Duo 1',
+  duoErrInvalid: 'Enter a valid Duo code (like DUO-8K4M2P).',
+  duoErrNotFound: 'Duo session not found. Check the code and try again.',
+  duoErrFull: 'This Duo session already has two people connected.',
+  duoDemoHint: 'In Live demo, Duo syncs across open tabs on this device. Sign in with Google to pair separate phones or laptops.',
+  duoWaitingFrame: 'Waiting…',
+  duoHostControlledNote: 'Host picks filter, frame, layout, and timer. Both can trigger shots.',
+  duoSyncedNotice: 'Live sync active — countdown and shutter fire together on both devices.',
+  duoSessionEnded: 'The host ended this Duo session.',
 
   roomSettingsTitle: 'Room & settings',
   roomModalSubLocal: 'Running in live demo mode. Sign in to sync across devices.',
@@ -1156,6 +1216,36 @@ const id: TranslationDict = {
   frameObsidian: 'Hitam',
   frameBlush: 'Merah Muda',
   frameSage: 'Hijau Sage',
+  photoboxModeLabel: 'Mode',
+  modeSolo: 'Solo',
+  modeDuo: 'Duo',
+  countdownLabel: 'Hitung mundur',
+  cancelTimer: 'Hentikan',
+  duoSubtitle: 'Hubungkan dua perangkat dengan kode unik untuk foto berdampingan secara bersamaan.',
+  duoHostHeading: 'Jadi host sesi Duo',
+  duoHostDesc: 'Buat kode unik lalu bagikan ke pasanganmu agar bisa bergabung.',
+  duoHostBtn: 'Buat kode & jadi host',
+  duoJoinHeading: 'Gabung dengan kode host',
+  duoJoinDesc: 'Masukkan kode unik yang muncul di layar pasanganmu.',
+  duoCodePlaceholder: 'DUO-XXXXXX',
+  duoJoinBtn: 'Gabung Duo',
+  duoSessionCode: 'Kode sesi',
+  duoWaitingPartner: 'Menunggu pasanganmu bergabung…',
+  duoPartnerConnected: 'Pasangan terhubung',
+  duoHostRole: 'Host',
+  duoGuestRole: 'Tamu',
+  duoLeaveBtn: 'Keluar Duo',
+  duoEndBtn: 'Akhiri sesi',
+  duoStart4Shot: 'Ambil 4 foto Duo',
+  duoSnap1Shot: 'Jepret 1 Duo',
+  duoErrInvalid: 'Masukkan kode Duo yang valid (contoh: DUO-8K4M2P).',
+  duoErrNotFound: 'Sesi Duo tidak ditemukan. Periksa kembali kodenya.',
+  duoErrFull: 'Sesi Duo ini sudah terisi dua perangkat.',
+  duoDemoHint: 'Di Demo langsung, Duo tersinkron antar tab di perangkat ini. Masuk dengan Google untuk menghubungkan dua HP/laptop berbeda.',
+  duoWaitingFrame: 'Menunggu…',
+  duoHostControlledNote: 'Host mengatur filter, bingkai, tata letak, dan timer. Keduanya bisa menekan jepret.',
+  duoSyncedNotice: 'Sinkron aktif — hitung mundur dan jepret berjalan bersamaan di kedua perangkat.',
+  duoSessionEnded: 'Host telah mengakhiri sesi Duo ini.',
 
   roomSettingsTitle: 'Ruang & pengaturan',
   roomModalSubLocal: 'Berjalan dalam mode demo langsung. Masuk untuk sinkronisasi antar perangkat.',
@@ -1558,6 +1648,36 @@ const es: TranslationDict = {
   frameObsidian: 'Negro',
   frameBlush: 'Rosa pálido',
   frameSage: 'Salvia',
+  photoboxModeLabel: 'Modo',
+  modeSolo: 'Solo',
+  modeDuo: 'Duo',
+  countdownLabel: 'Cuenta atrás',
+  cancelTimer: 'Detener',
+  duoSubtitle: 'Empareja dos dispositivos con un código único para tomar fotos lado a lado.',
+  duoHostHeading: 'Crear sesión Duo',
+  duoHostDesc: 'Genera un código único para compartir con tu pareja.',
+  duoHostBtn: 'Crear y generar código',
+  duoJoinHeading: 'Unirse con código',
+  duoJoinDesc: 'Introduce el código único de la pantalla de tu pareja.',
+  duoCodePlaceholder: 'DUO-XXXXXX',
+  duoJoinBtn: 'Unirse a Duo',
+  duoSessionCode: 'Código de sesión',
+  duoWaitingPartner: 'Esperando a que tu pareja se una…',
+  duoPartnerConnected: 'Pareja conectada',
+  duoHostRole: 'Anfitrión',
+  duoGuestRole: 'Invitado',
+  duoLeaveBtn: 'Salir de Duo',
+  duoEndBtn: 'Finalizar sesión',
+  duoStart4Shot: 'Tomar 4 fotos Duo',
+  duoSnap1Shot: 'Tomar 1 Duo',
+  duoErrInvalid: 'Introduce un código Duo válido (ej. DUO-8K4M2P).',
+  duoErrNotFound: 'No se encontró la sesión Duo. Revisa el código.',
+  duoErrFull: 'Esta sesión Duo ya tiene dos dispositivos.',
+  duoDemoHint: 'En Demo en vivo, Duo sincroniza pestañas de este navegador. Inicia sesión con Google para unir dos dispositivos.',
+  duoWaitingFrame: 'Esperando…',
+  duoHostControlledNote: 'El anfitrión elige filtro, marco, diseño y temporizador. Ambos pueden disparar.',
+  duoSyncedNotice: 'Sincronización activa: la cuenta atrás y el obturador se disparan a la vez.',
+  duoSessionEnded: 'El anfitrión cerró esta sesión Duo.',
 
   roomSettingsTitle: 'Sala y ajustes',
   roomModalSubLocal: 'En modo demo. Inicia sesión para sincronizar.',
@@ -1960,6 +2080,36 @@ const ja: TranslationDict = {
   frameObsidian: 'ブラック',
   frameBlush: 'ブラッシュ',
   frameSage: 'セージ',
+  photoboxModeLabel: 'モード',
+  modeSolo: 'ソロ',
+  modeDuo: 'Duo',
+  countdownLabel: 'カウントダウン',
+  cancelTimer: '停止',
+  duoSubtitle: '専用コードで2台の端末をつないで、並んで同時に撮影できます。',
+  duoHostHeading: 'ホストとして始める',
+  duoHostDesc: '専用コードを発行して、パートナーの端末と接続します。',
+  duoHostBtn: 'コードを作成して開始',
+  duoJoinHeading: 'コードで参加する',
+  duoJoinDesc: 'パートナーの画面に表示されたコードを入力してください。',
+  duoCodePlaceholder: 'DUO-XXXXXX',
+  duoJoinBtn: 'Duoに参加',
+  duoSessionCode: 'セッションコード',
+  duoWaitingPartner: 'パートナーの参加を待っています…',
+  duoPartnerConnected: '接続完了',
+  duoHostRole: 'ホスト',
+  duoGuestRole: 'ゲスト',
+  duoLeaveBtn: 'Duoを出る',
+  duoEndBtn: 'セッション終了',
+  duoStart4Shot: 'Duo 4枚連続撮影',
+  duoSnap1Shot: 'Duo 1枚撮影',
+  duoErrInvalid: '正しいDuoコード（例: DUO-8K4M2P）を入力してください。',
+  duoErrNotFound: 'セッションが見つかりません。コードを確認してください。',
+  duoErrFull: 'このセッションはすでに2台接続されています。',
+  duoDemoHint: 'ライブデモでは同一ブラウザのタブ同士で同期します。別々のスマホやPCで使うにはGoogleでログインしてください。',
+  duoWaitingFrame: '待機中…',
+  duoHostControlledNote: 'フィルター・枠・レイアウト・タイマーはホストが設定します。撮影開始はどちらからでも可能です。',
+  duoSyncedNotice: 'ライブ同期中 — カウントダウンとシャッターが2台同時に動きます。',
+  duoSessionEnded: 'ホストがDuoセッションを終了しました。',
 
   roomSettingsTitle: 'ルーム設定',
   roomModalSubLocal: 'ライブデモモードです。同期するにはログインしてください。',

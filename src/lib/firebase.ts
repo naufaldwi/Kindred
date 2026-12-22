@@ -9,26 +9,40 @@ import {
   getDocs,
   initializeFirestore,
   limit,
+  onSnapshot,
   query,
   serverTimestamp,
   setDoc,
   updateDoc,
   where,
+  type Unsubscribe,
 } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 import type {
   CoupleRoom,
   CoupleWorkspaceData,
   DatePlan,
+  DuoPhotoboxFrame,
+  DuoPhotoboxSession,
   GameId,
   GameScore,
   MemoryItem,
   Milestone,
   PartnerPreferences,
+  PhotoboxFilterId,
+  PhotoboxFrameId,
+  PhotoboxLayoutId,
   RelationshipType,
   SharedActivity,
   SharedGoal,
 } from '../types';
+import {
+  generateDuoCode,
+  isValidDuoCode,
+  makeDuoFrameDocId,
+  normalizeDuoCode,
+  type PhotoboxCountdownSec,
+} from '../utils/photobox';
 import {
   createEmptyGameScores,
   isLegacyDemoDoc,
@@ -681,3 +695,239 @@ export async function resetCloudRoomToBlank(roomId: string, role: 'a' | 'b'): Pr
     handleFirestoreError(error, OperationType.WRITE, path);
   }
 }
+
+// --- Duo Photobox (Real-Time Multi-Device Sync) ---
+
+export async function createDuoSession(params: {
+  hostId: string;
+  hostName: string;
+  countdownSec: PhotoboxCountdownSec;
+  filterId: PhotoboxFilterId;
+  layout: PhotoboxLayoutId;
+  frameId: PhotoboxFrameId;
+  caption: string;
+}): Promise<DuoPhotoboxSession> {
+  // Retry up to 4 times on the remote chance of a generated code collision
+  let code = generateDuoCode();
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    const existing = await withOfflineRetry(() => getDoc(doc(db, 'duoPhotobox', code)));
+    if (!existing.exists()) break;
+    code = generateDuoCode();
+  }
+  const path = `duoPhotobox/${code}`;
+  const session: DuoPhotoboxSession = {
+    code,
+    hostId: params.hostId,
+    hostName: (params.hostName.trim() || 'Host').slice(0, 40),
+    guestId: '',
+    guestName: '',
+    status: 'waiting',
+    countdownSec: params.countdownSec,
+    mode: 'sequence',
+    currentSlot: 0,
+    captureAtMs: 0,
+    triggerNonce: 0,
+    filterId: params.filterId,
+    layout: params.layout,
+    frameId: params.frameId,
+    caption: params.caption.slice(0, 42),
+  };
+  try {
+    await setDoc(doc(db, 'duoPhotobox', code), {
+      ...session,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    return session;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export async function joinDuoSession(params: {
+  rawCode: string;
+  userId: string;
+  userName: string;
+}): Promise<{ session: DuoPhotoboxSession; role: 'host' | 'guest' }> {
+  const code = normalizeDuoCode(params.rawCode);
+  if (!isValidDuoCode(code)) {
+    throw new Error('INVALID_CODE');
+  }
+  const path = `duoPhotobox/${code}`;
+  try {
+    const ref = doc(db, 'duoPhotobox', code);
+    const snap = await withOfflineRetry(() => getDoc(ref));
+    if (!snap.exists()) {
+      throw new Error('NOT_FOUND');
+    }
+    const d = snap.data();
+    const mapSession = (raw: Record<string, unknown>, guestId: string, guestName: string, status: DuoPhotoboxSession['status']): DuoPhotoboxSession => ({
+      code: String(raw.code || code),
+      hostId: String(raw.hostId || ''),
+      hostName: String(raw.hostName || 'Host'),
+      guestId,
+      guestName,
+      status,
+      countdownSec: ([2, 5, 10, 15, 30].includes(Number(raw.countdownSec)) ? Number(raw.countdownSec) : 5) as PhotoboxCountdownSec,
+      mode: raw.mode === 'single' ? 'single' : 'sequence',
+      currentSlot: Math.max(0, Math.min(3, Number(raw.currentSlot || 0))),
+      captureAtMs: Number(raw.captureAtMs || 0),
+      triggerNonce: Number(raw.triggerNonce || 0),
+      filterId: (['original', 'warm', 'bw', 'rose', 'vintage'].includes(String(raw.filterId)) ? String(raw.filterId) : 'warm') as PhotoboxFilterId,
+      layout: raw.layout === 'grid' ? 'grid' : 'strip',
+      frameId: (['white', 'obsidian', 'blush', 'sage'].includes(String(raw.frameId)) ? String(raw.frameId) : 'white') as PhotoboxFrameId,
+      caption: String(raw.caption || ''),
+    });
+
+    if (d.hostId === params.userId) {
+      return { session: mapSession(d, String(d.guestId || ''), String(d.guestName || ''), d.status as DuoPhotoboxSession['status']), role: 'host' };
+    }
+    if (d.guestId === params.userId) {
+      return { session: mapSession(d, String(d.guestId || ''), String(d.guestName || ''), d.status as DuoPhotoboxSession['status']), role: 'guest' };
+    }
+    if (d.guestId && d.guestId !== '') {
+      throw new Error('SESSION_FULL');
+    }
+
+    const safeName = (params.userName.trim() || 'Partner').slice(0, 40);
+    await updateDoc(ref, {
+      guestId: params.userId,
+      guestName: safeName,
+      status: 'ready',
+      updatedAt: serverTimestamp(),
+    });
+    return { session: mapSession(d, params.userId, safeName, 'ready'), role: 'guest' };
+  } catch (error) {
+    if (error instanceof Error && ['INVALID_CODE', 'NOT_FOUND', 'SESSION_FULL'].includes(error.message)) {
+      throw error;
+    }
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export function subscribeDuoSession(
+  code: string,
+  onUpdate: (session: DuoPhotoboxSession | null) => void,
+  onError: (err: unknown) => void
+): Unsubscribe {
+  const ref = doc(db, 'duoPhotobox', code);
+  return onSnapshot(
+    ref,
+    (snap) => {
+      if (!snap.exists()) {
+        onUpdate(null);
+        return;
+      }
+      const raw = snap.data();
+      onUpdate({
+        code: String(raw.code || code),
+        hostId: String(raw.hostId || ''),
+        hostName: String(raw.hostName || 'Host'),
+        guestId: String(raw.guestId || ''),
+        guestName: String(raw.guestName || ''),
+        status: (['waiting', 'ready', 'counting', 'done'].includes(String(raw.status)) ? String(raw.status) : 'waiting') as DuoPhotoboxSession['status'],
+        countdownSec: ([2, 5, 10, 15, 30].includes(Number(raw.countdownSec)) ? Number(raw.countdownSec) : 5) as PhotoboxCountdownSec,
+        mode: raw.mode === 'single' ? 'single' : 'sequence',
+        currentSlot: Math.max(0, Math.min(3, Number(raw.currentSlot || 0))),
+        captureAtMs: Number(raw.captureAtMs || 0),
+        triggerNonce: Number(raw.triggerNonce || 0),
+        filterId: (['original', 'warm', 'bw', 'rose', 'vintage'].includes(String(raw.filterId)) ? String(raw.filterId) : 'warm') as PhotoboxFilterId,
+        layout: raw.layout === 'grid' ? 'grid' : 'strip',
+        frameId: (['white', 'obsidian', 'blush', 'sage'].includes(String(raw.frameId)) ? String(raw.frameId) : 'white') as PhotoboxFrameId,
+        caption: String(raw.caption || ''),
+      });
+    },
+    (err) => onError(err)
+  );
+}
+
+export function subscribeDuoFrames(
+  code: string,
+  onUpdate: (frames: DuoPhotoboxFrame[]) => void,
+  onError: (err: unknown) => void
+): Unsubscribe {
+  const q = query(collection(db, 'duoPhotobox', code, 'frames'), limit(12));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const next: DuoPhotoboxFrame[] = snap.docs.map((docSnap) => {
+        const d = docSnap.data();
+        return {
+          id: docSnap.id,
+          role: d.role === 'guest' ? 'guest' : 'host',
+          slot: Math.max(0, Math.min(3, Number(d.slot || 0))),
+          imageUrl: String(d.imageUrl || ''),
+        };
+      });
+      onUpdate(next);
+    },
+    (err) => onError(err)
+  );
+}
+
+export async function updateDuoSession(
+  code: string,
+  patch: Partial<Pick<DuoPhotoboxSession, 'status' | 'countdownSec' | 'mode' | 'currentSlot' | 'captureAtMs' | 'triggerNonce' | 'filterId' | 'layout' | 'frameId' | 'caption' | 'guestName'>>
+): Promise<void> {
+  const path = `duoPhotobox/${code}`;
+  try {
+    await updateDoc(doc(db, 'duoPhotobox', code), {
+      ...patch,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function uploadDuoFrame(params: {
+  code: string;
+  role: 'host' | 'guest';
+  slot: number;
+  imageUrl: string;
+  authorId: string;
+}): Promise<void> {
+  const frameId = makeDuoFrameDocId(params.role, params.slot);
+  const path = `duoPhotobox/${params.code}/frames/${frameId}`;
+  try {
+    const ref = doc(db, 'duoPhotobox', params.code, 'frames', frameId);
+    const snap = await getDoc(ref);
+    if (snap.exists()) {
+      await updateDoc(ref, {
+        imageUrl: params.imageUrl,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await setDoc(ref, {
+        role: params.role,
+        slot: Math.max(0, Math.min(3, Math.floor(params.slot))),
+        imageUrl: params.imageUrl,
+        authorId: params.authorId,
+        updatedAt: serverTimestamp(),
+      });
+    }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function clearDuoFrames(code: string): Promise<void> {
+  const path = `duoPhotobox/${code}/frames`;
+  try {
+    const snap = await getDocs(query(collection(db, 'duoPhotobox', code, 'frames'), limit(12)));
+    await Promise.all(snap.docs.map((d) => deleteDoc(doc(db, 'duoPhotobox', code, 'frames', d.id))));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function deleteDuoSession(code: string): Promise<void> {
+  const path = `duoPhotobox/${code}`;
+  try {
+    await clearDuoFrames(code);
+    await deleteDoc(doc(db, 'duoPhotobox', code));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+

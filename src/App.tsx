@@ -805,7 +805,14 @@ function KindredApp() {
           />
         )}
         {activeTab === 'photobox' && (
-          <PhotoboxView room={data.room} t={t} onSaveToWall={addMemory} />
+          <PhotoboxView
+            room={data.room}
+            userId={user?.uid || null}
+            myName={myRole === 'a' ? data.room.partnerAName : data.room.partnerBName}
+            isDemo={isDemo}
+            t={t}
+            onSaveToWall={addMemory}
+          />
         )}
       </main>
 

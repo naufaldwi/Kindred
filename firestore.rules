@@ -397,5 +397,136 @@ service cloud.firestore {
         allow delete: if false;
       }
     }
+
+    // --- Duo Photobox (Two-Device Synchronized Sessions) ---
+    function isDuoMember(sessionCode) {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/duoPhotobox/$(sessionCode))
+        && (
+          get(/databases/$(database)/documents/duoPhotobox/$(sessionCode)).data.hostId == request.auth.uid
+          || get(/databases/$(database)/documents/duoPhotobox/$(sessionCode)).data.guestId == request.auth.uid
+        );
+    }
+
+    function isValidDuoSession(data) {
+      return data.keys().hasAll([
+          'code', 'hostId', 'hostName', 'guestId', 'guestName', 'status',
+          'countdownSec', 'mode', 'currentSlot', 'captureAtMs', 'triggerNonce',
+          'filterId', 'layout', 'frameId', 'caption', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'code', 'hostId', 'hostName', 'guestId', 'guestName', 'status',
+          'countdownSec', 'mode', 'currentSlot', 'captureAtMs', 'triggerNonce',
+          'filterId', 'layout', 'frameId', 'caption', 'createdAt', 'updatedAt'
+        ])
+        && data.code is string && data.code.size() == 10 && data.code.matches('^DUO-[A-Z0-9]{6}$')
+        && isValidId(data.hostId)
+        && data.hostName is string && data.hostName.size() >= 1 && data.hostName.size() <= 40
+        && data.guestId is string && data.guestId.size() <= 128
+        && data.guestName is string && data.guestName.size() <= 40
+        && data.status in ['waiting', 'ready', 'counting', 'done']
+        && data.countdownSec in [2, 5, 10, 15, 30]
+        && data.mode in ['sequence', 'single']
+        && data.currentSlot is int && data.currentSlot >= 0 && data.currentSlot <= 3
+        && data.captureAtMs is int && data.captureAtMs >= 0 && data.captureAtMs <= 9999999999999
+        && data.triggerNonce is int && data.triggerNonce >= 0 && data.triggerNonce <= 1000000
+        && data.filterId in ['original', 'warm', 'bw', 'rose', 'vintage']
+        && data.layout in ['strip', 'grid']
+        && data.frameId in ['white', 'obsidian', 'blush', 'sage']
+        && data.caption is string && data.caption.size() <= 42
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDuoFrame(data) {
+      return data.keys().hasAll(['role', 'slot', 'imageUrl', 'authorId', 'updatedAt'])
+        && data.keys().hasOnly(['role', 'slot', 'imageUrl', 'authorId', 'updatedAt'])
+        && data.role in ['host', 'guest']
+        && data.slot is int && data.slot >= 0 && data.slot <= 3
+        && data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 120000
+        && isValidId(data.authorId)
+        && data.updatedAt is timestamp;
+    }
+
+    match /duoPhotobox/{sessionCode} {
+      // Exact code lookup only: open lobby allows a verified partner to inspect & join; once paired, restricted to host & guest.
+      allow get: if isSignedIn() && isValidId(sessionCode)
+        && (existing().hostId == request.auth.uid || existing().guestId == request.auth.uid || existing().guestId == '');
+      allow list: if false;
+
+      allow create: if isVerified() && isValidId(sessionCode)
+        && isValidDuoSession(incoming())
+        && incoming().code == sessionCode
+        && incoming().hostId == request.auth.uid
+        && incoming().guestId == ''
+        && incoming().status == 'waiting'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified() && isValidId(sessionCode)
+        && isValidDuoSession(incoming())
+        && incoming().code == existing().code
+        && incoming().hostId == existing().hostId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Partner joins open lobby
+          (existing().guestId == '' && incoming().guestId == request.auth.uid
+            && request.auth.uid != existing().hostId
+            && incoming().status == 'ready'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['guestId', 'guestName', 'status', 'updatedAt'])) ||
+          // Action 2: Host controls settings, countdown, and capture state
+          (request.auth.uid == existing().hostId
+            && incoming().guestId == existing().guestId
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'countdownSec', 'mode', 'currentSlot', 'captureAtMs',
+              'triggerNonce', 'filterId', 'layout', 'frameId', 'caption', 'updatedAt'
+            ])) ||
+          // Action 3: Guest updates own name or triggers countdown/ready state
+          (request.auth.uid == existing().guestId
+            && incoming().guestId == existing().guestId
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'guestName', 'status', 'currentSlot', 'captureAtMs', 'triggerNonce', 'updatedAt'
+            ]))
+        );
+
+      allow delete: if isVerified() && isValidId(sessionCode) && existing().hostId == request.auth.uid;
+
+      match /frames/{frameId} {
+        allow get: if isSignedIn() && isValidId(sessionCode) && isValidId(frameId) && isDuoMember(sessionCode);
+        allow list: if isSignedIn() && isValidId(sessionCode) && isDuoMember(sessionCode);
+
+        allow create: if isVerified() && isValidId(sessionCode) && isValidId(frameId)
+          && isValidDuoFrame(incoming())
+          && incoming().authorId == request.auth.uid
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/duoPhotobox/$(sessionCode))
+          && (
+            (incoming().role == 'host'
+              && get(/databases/$(database)/documents/duoPhotobox/$(sessionCode)).data.hostId == request.auth.uid
+              && frameId.matches('^host_[0-3]$')) ||
+            (incoming().role == 'guest'
+              && get(/databases/$(database)/documents/duoPhotobox/$(sessionCode)).data.guestId == request.auth.uid
+              && frameId.matches('^guest_[0-3]$'))
+          );
+
+        allow update: if isVerified() && isValidId(sessionCode) && isValidId(frameId)
+          && isValidDuoFrame(incoming())
+          && incoming().authorId == existing().authorId
+          && incoming().role == existing().role
+          && incoming().slot == existing().slot
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['imageUrl', 'updatedAt'])
+          && exists(/databases/$(database)/documents/duoPhotobox/$(sessionCode))
+          && (
+            (existing().role == 'host'
+              && get(/databases/$(database)/documents/duoPhotobox/$(sessionCode)).data.hostId == request.auth.uid) ||
+            (existing().role == 'guest'
+              && get(/databases/$(database)/documents/duoPhotobox/$(sessionCode)).data.guestId == request.auth.uid)
+          );
+
+        allow delete: if isVerified() && isValidId(sessionCode) && isValidId(frameId) && isDuoMember(sessionCode);
+      }
+    }
   }
 }

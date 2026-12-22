@@ -160,6 +160,44 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["gameId", "partnerAWins", "partnerBWins", "drawsOrMatches", "bestMoves", "roundsPlayed", "authorId", "updatedAt"]
+    },
+    "DuoPhotoboxSession": {
+      "title": "DuoPhotoboxSession",
+      "description": "Synchronized multi-device photobox session paired via an auto-generated host code.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^DUO-[A-Z0-9]{6}$" },
+        "hostId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hostName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "guestId": { "type": "string", "maxLength": 128 },
+        "guestName": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["waiting", "ready", "counting", "done"] },
+        "countdownSec": { "type": "integer", "enum": [2, 5, 10, 15, 30] },
+        "mode": { "type": "string", "enum": ["sequence", "single"] },
+        "currentSlot": { "type": "integer" },
+        "captureAtMs": { "type": "integer" },
+        "triggerNonce": { "type": "integer" },
+        "filterId": { "type": "string", "enum": ["original", "warm", "bw", "rose", "vintage"] },
+        "layout": { "type": "string", "enum": ["strip", "grid"] },
+        "frameId": { "type": "string", "enum": ["white", "obsidian", "blush", "sage"] },
+        "caption": { "type": "string", "maxLength": 42 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "hostId", "hostName", "guestId", "guestName", "status", "countdownSec", "mode", "currentSlot", "captureAtMs", "triggerNonce", "filterId", "layout", "frameId", "caption", "createdAt", "updatedAt"]
+    },
+    "DuoPhotoboxFrame": {
+      "title": "DuoPhotoboxFrame",
+      "description": "Single compressed JPEG frame uploaded by host or guest for a slot (0..3) in a Duo photobox session.",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "enum": ["host", "guest"] },
+        "slot": { "type": "integer" },
+        "imageUrl": { "type": "string", "minLength": 1, "maxLength": 120000 },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["role", "slot", "imageUrl", "authorId", "updatedAt"]
     }
   },
   "firestore": {
@@ -198,6 +236,14 @@
     "/rooms/{roomId}/gameScores/{scoreId}": {
       "schema": "GameScore",
       "description": "Saved scores and best records across couple browser games."
+    },
+    "/duoPhotobox/{sessionCode}": {
+      "schema": "DuoPhotoboxSession",
+      "description": "Paired two-device photobox session coordinated by an auto-generated host code."
+    },
+    "/duoPhotobox/{sessionCode}/frames/{frameId}": {
+      "schema": "DuoPhotoboxFrame",
+      "description": "Individual captured frames for host_0..host_3 and guest_0..guest_3."
     }
   }
 }

@@ -130,3 +130,34 @@ export interface CoupleWorkspaceData {
   preferences: [PartnerPreferences, PartnerPreferences];
   gameScores: Record<GameId, GameScore>;
 }
+
+export type PhotoboxFilterId = 'original' | 'warm' | 'bw' | 'rose' | 'vintage';
+export type PhotoboxFrameId = 'white' | 'obsidian' | 'blush' | 'sage';
+export type PhotoboxLayoutId = 'strip' | 'grid';
+export type DuoPhotoboxStatus = 'waiting' | 'ready' | 'counting' | 'done';
+
+export interface DuoPhotoboxSession {
+  code: string;
+  hostId: string;
+  hostName: string;
+  guestId: string;
+  guestName: string;
+  status: DuoPhotoboxStatus;
+  countdownSec: 2 | 5 | 10 | 15 | 30;
+  mode: 'sequence' | 'single';
+  currentSlot: number;
+  captureAtMs: number;
+  triggerNonce: number;
+  filterId: PhotoboxFilterId;
+  layout: PhotoboxLayoutId;
+  frameId: PhotoboxFrameId;
+  caption: string;
+}
+
+export interface DuoPhotoboxFrame {
+  id: string;
+  role: 'host' | 'guest';
+  slot: number;
+  imageUrl: string;
+}
+
