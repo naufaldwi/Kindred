@@ -390,6 +390,85 @@ export interface TranslationDict {
   tapToEditText: string;
   doneEditing: string;
 
+  // Online 2-device multiplayer games
+  navPet: string;
+  onlineMode: string;
+  passAndPlayMode: string;
+  onlineHostTitle: string;
+  onlineHostDesc: string;
+  onlineCreateBtn: string;
+  onlineJoinTitle: string;
+  onlineJoinDesc: string;
+  onlineJoinBtn: string;
+  onlineCodePlaceholder: string;
+  onlineWaitingPartner: string;
+  onlineConnected: string;
+  onlineYourTurn: string;
+  onlineWaitingMove: string;
+  onlineOpponentCards: string;
+  onlineLeaveBtn: string;
+  onlineSessionEnded: string;
+  onlineWrongGame: string;
+  onlineDemoHint: string;
+  onlineBothReady: string;
+  onlineRematch: string;
+
+  // Shared Couple Pet (Tamagotchi)
+  petTitle: string;
+  petSubtitle: string;
+  petAdoptTitle: string;
+  petAdoptSubtitle: string;
+  petNameLabel: string;
+  petNamePlaceholder: string;
+  petSpeciesLabel: string;
+  petAdoptBtn: string;
+  petSpeciesCat: string;
+  petSpeciesBunny: string;
+  petSpeciesShiba: string;
+  petSpeciesFrog: string;
+  petMoodLabel: string;
+  petMoodEcstatic: string;
+  petMoodHappy: string;
+  petMoodOkay: string;
+  petMoodHungry: string;
+  petMoodSleepy: string;
+  petMoodSad: string;
+  petStageBaby: string;
+  petStageYoung: string;
+  petStageAdult: string;
+  petStageThriving: string;
+  petLevelLabel: string;
+  petStatHunger: string;
+  petStatHappiness: string;
+  petStatClean: string;
+  petStatEnergy: string;
+  petActionFeed: string;
+  petActionPlay: string;
+  petActionClean: string;
+  petActionSleep: string;
+  petActionTreat: string;
+  petCareBoardTitle: string;
+  petCareBoardSub: string;
+  petLeaderNone: string;
+  petLeaderTie: string;
+  petLeadsSuffix: string;
+  petTotalPts: string;
+  petActionsCount: string;
+  petTodayCount: string;
+  petBothCaredToday: string;
+  petRecentLog: string;
+  petLogEmpty: string;
+  petOpenBtn: string;
+  petDashTitle: string;
+  petRenameBtn: string;
+  petSaveNameBtn: string;
+  petSwitchDemoActor: string;
+  petActedSuffix: Record<'feed' | 'play' | 'clean' | 'sleep' | 'treat', string>;
+  petJustNow: string;
+  petMinutesAgo: string;
+  petHoursAgo: string;
+  petDaysAgo: string;
+
   // Room modal
   roomSettingsTitle: string;
   roomModalSubLocal: string;
@@ -831,6 +910,89 @@ const en: TranslationDict = {
   tapToEditText: 'Tap to edit',
   doneEditing: 'Done',
 
+  navPet: 'Pet',
+  onlineMode: 'Online (2 devices)',
+  passAndPlayMode: 'Same device',
+  onlineHostTitle: 'Host a match',
+  onlineHostDesc: 'Create a unique game code and share it with your partner far away.',
+  onlineCreateBtn: 'Create code & host',
+  onlineJoinTitle: 'Join with code',
+  onlineJoinDesc: 'Enter the PLAY code your partner shared to join live.',
+  onlineJoinBtn: 'Join match',
+  onlineCodePlaceholder: 'PLAY-XXXXXX',
+  onlineWaitingPartner: 'Waiting for your partner to join…',
+  onlineConnected: 'Connected live',
+  onlineYourTurn: 'Your turn',
+  onlineWaitingMove: 'Waiting for partner’s move…',
+  onlineOpponentCards: 'cards',
+  onlineLeaveBtn: 'Leave match',
+  onlineSessionEnded: 'The host ended this match.',
+  onlineWrongGame: 'That code belongs to a different game.',
+  onlineDemoHint: 'Demo mode syncs live between two browser tabs using the same code.',
+  onlineBothReady: 'Both players connected',
+  onlineRematch: 'Play rematch',
+
+  petTitle: 'Our shared pet',
+  petSubtitle: 'Take turns caring for your companion every day and see who spoils them most.',
+  petAdoptTitle: 'Adopt your companion',
+  petAdoptSubtitle: 'Choose a pet to raise together from afar. Both partners can feed, play, bathe, and tuck it in.',
+  petNameLabel: 'Pet name',
+  petNamePlaceholder: 'e.g. Mochi',
+  petSpeciesLabel: 'Choose a companion',
+  petAdoptBtn: 'Adopt together',
+  petSpeciesCat: 'Mochi Cat',
+  petSpeciesBunny: 'Cotton Bunny',
+  petSpeciesShiba: 'Sunny Shiba',
+  petSpeciesFrog: 'Leaf Frog',
+  petMoodLabel: 'Mood',
+  petMoodEcstatic: 'Ecstatic',
+  petMoodHappy: 'Happy',
+  petMoodOkay: 'Content',
+  petMoodHungry: 'Hungry',
+  petMoodSleepy: 'Sleepy',
+  petMoodSad: 'Needs love',
+  petStageBaby: 'Baby',
+  petStageYoung: 'Young',
+  petStageAdult: 'Grown',
+  petStageThriving: 'Royal',
+  petLevelLabel: 'Level',
+  petStatHunger: 'Fullness',
+  petStatHappiness: 'Joy',
+  petStatClean: 'Clean',
+  petStatEnergy: 'Energy',
+  petActionFeed: 'Feed',
+  petActionPlay: 'Play',
+  petActionClean: 'Bathe',
+  petActionSleep: 'Nap',
+  petActionTreat: 'Treat',
+  petCareBoardTitle: 'Who cares best?',
+  petCareBoardSub: 'Every action adds care points so you can playfully track who treats your pet best.',
+  petLeaderNone: 'No care actions yet today',
+  petLeaderTie: 'Perfectly tied',
+  petLeadsSuffix: 'is leading',
+  petTotalPts: 'care pts',
+  petActionsCount: 'actions',
+  petTodayCount: 'today',
+  petBothCaredToday: 'You both cared today!',
+  petRecentLog: 'Recent care',
+  petLogEmpty: 'Feed or play with your pet to start your care log.',
+  petOpenBtn: 'Visit pet',
+  petDashTitle: 'Shared pet',
+  petRenameBtn: 'Rename',
+  petSaveNameBtn: 'Save',
+  petSwitchDemoActor: 'Care as (demo)',
+  petActedSuffix: {
+    feed: 'fed',
+    play: 'played with',
+    clean: 'bathed',
+    sleep: 'tucked in',
+    treat: 'gave a treat to',
+  },
+  petJustNow: 'just now',
+  petMinutesAgo: 'm ago',
+  petHoursAgo: 'h ago',
+  petDaysAgo: 'd ago',
+
   roomSettingsTitle: 'Room & settings',
   roomModalSubLocal: 'Running in live demo mode. Sign in to sync across devices.',
   roomModalSubCloud: 'Synced to Cloud Firestore as',
@@ -1270,6 +1432,89 @@ const id: TranslationDict = {
   presetHide: 'Sembunyikan',
   tapToEditText: 'Ketuk untuk ubah',
   doneEditing: 'Selesai',
+
+  navPet: 'Peliharaan',
+  onlineMode: 'Online (2 HP)',
+  passAndPlayMode: 'Satu HP',
+  onlineHostTitle: 'Buat ruang main',
+  onlineHostDesc: 'Buat kode unik lalu bagikan ke pasanganmu yang jauh untuk main bareng.',
+  onlineCreateBtn: 'Buat kode & jadi host',
+  onlineJoinTitle: 'Gabung dengan kode',
+  onlineJoinDesc: 'Masukkan kode PLAY dari pasanganmu untuk langsung bergabung.',
+  onlineJoinBtn: 'Gabung permainan',
+  onlineCodePlaceholder: 'PLAY-XXXXXX',
+  onlineWaitingPartner: 'Menunggu pasanganmu bergabung…',
+  onlineConnected: 'Terhubung langsung',
+  onlineYourTurn: 'Giliranmu',
+  onlineWaitingMove: 'Menunggu giliran pasangan…',
+  onlineOpponentCards: 'kartu',
+  onlineLeaveBtn: 'Keluar game',
+  onlineSessionEnded: 'Host telah mengakhiri permainan ini.',
+  onlineWrongGame: 'Kode tersebut untuk permainan yang berbeda.',
+  onlineDemoHint: 'Mode demo tersinkron antar dua tab browser dengan kode yang sama.',
+  onlineBothReady: 'Kedua pemain terhubung',
+  onlineRematch: 'Main ulang',
+
+  petTitle: 'Peliharaan bersama',
+  petSubtitle: 'Rawat peliharaan kalian setiap hari dan lihat siapa yang paling perhatian.',
+  petAdoptTitle: 'Adopsi peliharaan kalian',
+  petAdoptSubtitle: 'Pilih teman kecil untuk dirawat bersama dari jauh. Kalian berdua bisa memberi makan, bermain, memandikan, dan menidurkannya.',
+  petNameLabel: 'Nama peliharaan',
+  petNamePlaceholder: 'mis. Mochi',
+  petSpeciesLabel: 'Pilih jenis',
+  petAdoptBtn: 'Adopsi bersama',
+  petSpeciesCat: 'Kucing Mochi',
+  petSpeciesBunny: 'Kelinci Kapas',
+  petSpeciesShiba: 'Shiba Ceria',
+  petSpeciesFrog: 'Katak Daun',
+  petMoodLabel: 'Suasana',
+  petMoodEcstatic: 'Sangat senang',
+  petMoodHappy: 'Bahagia',
+  petMoodOkay: 'Cukup baik',
+  petMoodHungry: 'Lapar',
+  petMoodSleepy: 'Mengantuk',
+  petMoodSad: 'Butuh kasih',
+  petStageBaby: 'Bayi',
+  petStageYoung: 'Remaja',
+  petStageAdult: 'Dewasa',
+  petStageThriving: 'Istimewa',
+  petLevelLabel: 'Level',
+  petStatHunger: 'Kenyang',
+  petStatHappiness: 'Senang',
+  petStatClean: 'Bersih',
+  petStatEnergy: 'Energi',
+  petActionFeed: 'Beri makan',
+  petActionPlay: 'Main',
+  petActionClean: 'Mandikan',
+  petActionSleep: 'Tidurkan',
+  petActionTreat: 'Beri camilan',
+  petCareBoardTitle: 'Siapa paling merawat?',
+  petCareBoardSub: 'Setiap aksi menambah poin rawat agar kalian bisa melihat siapa yang paling menyayangi si kecil.',
+  petLeaderNone: 'Belum ada aktivitas rawat hari ini',
+  petLeaderTie: 'Skor seimbang',
+  petLeadsSuffix: 'sedang unggul',
+  petTotalPts: 'poin',
+  petActionsCount: 'aksi',
+  petTodayCount: 'hari ini',
+  petBothCaredToday: 'Kalian berdua merawat hari ini!',
+  petRecentLog: 'Riwayat rawat',
+  petLogEmpty: 'Beri makan atau ajak main untuk memulai riwayat rawat.',
+  petOpenBtn: 'Lihat peliharaan',
+  petDashTitle: 'Peliharaan bersama',
+  petRenameBtn: 'Ubah nama',
+  petSaveNameBtn: 'Simpan',
+  petSwitchDemoActor: 'Rawat sebagai (demo)',
+  petActedSuffix: {
+    feed: 'memberi makan',
+    play: 'mengajak main',
+    clean: 'memandikan',
+    sleep: 'menidurkan',
+    treat: 'memberi camilan ke',
+  },
+  petJustNow: 'baru saja',
+  petMinutesAgo: 'm lalu',
+  petHoursAgo: 'j lalu',
+  petDaysAgo: 'h lalu',
 
   roomSettingsTitle: 'Ruang & pengaturan',
   roomModalSubLocal: 'Berjalan dalam mode demo langsung. Masuk untuk sinkronisasi antar perangkat.',
@@ -1711,6 +1956,89 @@ const es: TranslationDict = {
   tapToEditText: 'Toca para editar',
   doneEditing: 'Listo',
 
+  navPet: 'Mascota',
+  onlineMode: 'Online (2 móviles)',
+  passAndPlayMode: 'Mismo móvil',
+  onlineHostTitle: 'Crear partida',
+  onlineHostDesc: 'Crea un código único y compártelo con tu pareja a distancia.',
+  onlineCreateBtn: 'Crear código',
+  onlineJoinTitle: 'Unirse con código',
+  onlineJoinDesc: 'Introduce el código PLAY que te compartió tu pareja.',
+  onlineJoinBtn: 'Unirse',
+  onlineCodePlaceholder: 'PLAY-XXXXXX',
+  onlineWaitingPartner: 'Esperando a tu pareja…',
+  onlineConnected: 'Conectados en vivo',
+  onlineYourTurn: 'Tu turno',
+  onlineWaitingMove: 'Esperando el turno de tu pareja…',
+  onlineOpponentCards: 'cartas',
+  onlineLeaveBtn: 'Salir',
+  onlineSessionEnded: 'El anfitrión terminó la partida.',
+  onlineWrongGame: 'Ese código es de otro juego.',
+  onlineDemoHint: 'El modo demo sincroniza dos pestañas con el mismo código.',
+  onlineBothReady: 'Ambos jugadores conectados',
+  onlineRematch: 'Revancha',
+
+  petTitle: 'Nuestra mascota',
+  petSubtitle: 'Cuidad juntos a vuestro compañero cada día y ved quién lo mima más.',
+  petAdoptTitle: 'Adopta a tu mascota',
+  petAdoptSubtitle: 'Elige una mascota para cuidar a distancia. Ambos podéis alimentarla, jugar, bañarla y dormirla.',
+  petNameLabel: 'Nombre',
+  petNamePlaceholder: 'ej. Mochi',
+  petSpeciesLabel: 'Elige una especie',
+  petAdoptBtn: 'Adoptar juntos',
+  petSpeciesCat: 'Gato Mochi',
+  petSpeciesBunny: 'Conejito',
+  petSpeciesShiba: 'Shiba Soleado',
+  petSpeciesFrog: 'Ranita',
+  petMoodLabel: 'Ánimo',
+  petMoodEcstatic: 'Feliz al máximo',
+  petMoodHappy: 'Contento',
+  petMoodOkay: 'Bien',
+  petMoodHungry: 'Hambriento',
+  petMoodSleepy: 'Con sueño',
+  petMoodSad: 'Necesita cariño',
+  petStageBaby: 'Bebé',
+  petStageYoung: 'Joven',
+  petStageAdult: 'Adulto',
+  petStageThriving: 'Real',
+  petLevelLabel: 'Nivel',
+  petStatHunger: 'Saciedad',
+  petStatHappiness: 'Alegría',
+  petStatClean: 'Limpieza',
+  petStatEnergy: 'Energía',
+  petActionFeed: 'Alimentar',
+  petActionPlay: 'Jugar',
+  petActionClean: 'Bañar',
+  petActionSleep: 'Siesta',
+  petActionTreat: 'Premio',
+  petCareBoardTitle: '¿Quién cuida mejor?',
+  petCareBoardSub: 'Cada acción suma puntos para ver quién mima más a vuestra mascota.',
+  petLeaderNone: 'Aún sin cuidados hoy',
+  petLeaderTie: 'Empate perfecto',
+  petLeadsSuffix: 'va ganando',
+  petTotalPts: 'pts',
+  petActionsCount: 'acciones',
+  petTodayCount: 'hoy',
+  petBothCaredToday: '¡Ambos la cuidasteis hoy!',
+  petRecentLog: 'Cuidados recientes',
+  petLogEmpty: 'Alimenta o juega con tu mascota para empezar.',
+  petOpenBtn: 'Ver mascota',
+  petDashTitle: 'Mascota compartida',
+  petRenameBtn: 'Renombrar',
+  petSaveNameBtn: 'Guardar',
+  petSwitchDemoActor: 'Cuidar como (demo)',
+  petActedSuffix: {
+    feed: 'alimentó a',
+    play: 'jugó con',
+    clean: 'bañó a',
+    sleep: 'acostó a',
+    treat: 'dio un premio a',
+  },
+  petJustNow: 'ahora mismo',
+  petMinutesAgo: 'm',
+  petHoursAgo: 'h',
+  petDaysAgo: 'd',
+
   roomSettingsTitle: 'Sala y ajustes',
   roomModalSubLocal: 'En modo demo. Inicia sesión para sincronizar.',
   roomModalSubCloud: 'Sincronizado como',
@@ -2150,6 +2478,89 @@ const ja: TranslationDict = {
   presetHide: '非表示',
   tapToEditText: 'タップして編集',
   doneEditing: '完了',
+
+  navPet: 'ペット',
+  onlineMode: 'オンライン (2台)',
+  passAndPlayMode: '同じ端末',
+  onlineHostTitle: 'マッチを作る',
+  onlineHostDesc: '専用コードを作って、遠くのパートナーに送ろう。',
+  onlineCreateBtn: 'コードを作成',
+  onlineJoinTitle: 'コードで参加',
+  onlineJoinDesc: 'パートナーのPLAYコードを入力して合流します。',
+  onlineJoinBtn: '参加する',
+  onlineCodePlaceholder: 'PLAY-XXXXXX',
+  onlineWaitingPartner: 'パートナーの参加を待っています…',
+  onlineConnected: 'ライブ接続中',
+  onlineYourTurn: 'あなたの番',
+  onlineWaitingMove: 'パートナーの操作待ち…',
+  onlineOpponentCards: '枚',
+  onlineLeaveBtn: '退出する',
+  onlineSessionEnded: 'ホストが対戦を終了しました。',
+  onlineWrongGame: 'このコードは別のゲームのものです。',
+  onlineDemoHint: 'デモでは同じコードで2つのタブがリアルタイム連動します。',
+  onlineBothReady: '2人とも接続済み',
+  onlineRematch: 'もう一度',
+
+  petTitle: 'ふたりのペット',
+  petSubtitle: '毎日いっしょにお世話をして、どっちが優しいか競おう。',
+  petAdoptTitle: 'ペットをお迎えしよう',
+  petAdoptSubtitle: '遠くにいても一緒にお世話できる相棒を選ぼう。ごはん・遊び・お風呂・おやすみができます。',
+  petNameLabel: '名前',
+  petNamePlaceholder: '例：もち',
+  petSpeciesLabel: '種類を選ぶ',
+  petAdoptBtn: '一緒にお迎え',
+  petSpeciesCat: 'もちねこ',
+  petSpeciesBunny: 'わたうさぎ',
+  petSpeciesShiba: 'ひなた柴',
+  petSpeciesFrog: 'みどりカエル',
+  petMoodLabel: '気分',
+  petMoodEcstatic: 'ごきげん',
+  petMoodHappy: 'ハッピー',
+  petMoodOkay: 'ふつう',
+  petMoodHungry: 'おなかすいた',
+  petMoodSleepy: 'ねむい',
+  petMoodSad: 'かまってほしい',
+  petStageBaby: 'あかちゃん',
+  petStageYoung: 'こども',
+  petStageAdult: 'おとな',
+  petStageThriving: 'おうさま',
+  petLevelLabel: 'レベル',
+  petStatHunger: 'まんぷく',
+  petStatHappiness: 'なかよし',
+  petStatClean: 'せいけつ',
+  petStatEnergy: 'げんき',
+  petActionFeed: 'ごはん',
+  petActionPlay: 'あそぶ',
+  petActionClean: 'おふろ',
+  petActionSleep: 'おやすみ',
+  petActionTreat: 'おやつ',
+  petCareBoardTitle: 'お世話ランキング',
+  petCareBoardSub: 'お世話するとポイントが増え、どちらが大切にしているか分かります。',
+  petLeaderNone: 'まだお世話がありません',
+  petLeaderTie: '引き分け',
+  petLeadsSuffix: 'がリード中',
+  petTotalPts: 'pt',
+  petActionsCount: '回',
+  petTodayCount: '今日',
+  petBothCaredToday: '今日は2人ともお世話しました！',
+  petRecentLog: '最近のお世話',
+  petLogEmpty: 'ごはんや遊びでお世話記録を始めましょう。',
+  petOpenBtn: 'ペットを見る',
+  petDashTitle: 'ふたりのペット',
+  petRenameBtn: '名前変更',
+  petSaveNameBtn: '保存',
+  petSwitchDemoActor: '操作する人 (デモ)',
+  petActedSuffix: {
+    feed: 'がごはんをあげました：',
+    play: 'が遊びました：',
+    clean: 'がお風呂に入れました：',
+    sleep: 'が寝かしつけました：',
+    treat: 'がおやつをあげました：',
+  },
+  petJustNow: 'たった今',
+  petMinutesAgo: '分前',
+  petHoursAgo: '時間前',
+  petDaysAgo: '日前',
 
   roomSettingsTitle: 'ルーム設定',
   roomModalSubLocal: 'ライブデモモードです。同期するにはログインしてください。',

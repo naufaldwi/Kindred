@@ -199,6 +199,59 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["role", "slot", "imageUrl", "authorId", "updatedAt"]
+    },
+    "SharedPet": {
+      "title": "SharedPet",
+      "description": "Tamagotchi-style virtual pet shared and nurtured by both partners in a couple room with care leaderboard stats.",
+      "type": "object",
+      "properties": {
+        "adopted": { "type": "boolean" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "species": { "type": "string", "enum": ["cat", "bunny", "shiba", "frog"] },
+        "adoptedDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "hunger": { "type": "integer" },
+        "happiness": { "type": "integer" },
+        "cleanliness": { "type": "integer" },
+        "energy": { "type": "integer" },
+        "xp": { "type": "integer" },
+        "lastTickMs": { "type": "integer" },
+        "todayDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "partnerACarePoints": { "type": "integer" },
+        "partnerBCarePoints": { "type": "integer" },
+        "partnerAActions": { "type": "integer" },
+        "partnerBActions": { "type": "integer" },
+        "partnerATodayActions": { "type": "integer" },
+        "partnerBTodayActions": { "type": "integer" },
+        "partnerALastActionAt": { "type": "integer" },
+        "partnerBLastActionAt": { "type": "integer" },
+        "recentLog": { "type": "array" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["adopted", "name", "species", "adoptedDate", "hunger", "happiness", "cleanliness", "energy", "xp", "lastTickMs", "todayDate", "partnerACarePoints", "partnerBCarePoints", "partnerAActions", "partnerBActions", "partnerATodayActions", "partnerBTodayActions", "partnerALastActionAt", "partnerBLastActionAt", "recentLog", "authorId", "updatedAt"]
+    },
+    "DuoGameSession": {
+      "title": "DuoGameSession",
+      "description": "Long-distance two-device multiplayer game session paired via an auto-generated PLAY-XXXXXX code.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 11, "maxLength": 11, "pattern": "^PLAY-[A-Z0-9]{6}$" },
+        "gameId": { "type": "string", "enum": ["uno", "monopoly", "snakes", "tic-tac-toe", "memory-match"] },
+        "hostId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hostName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "hostRole": { "type": "string", "enum": ["a", "b"] },
+        "guestId": { "type": "string", "maxLength": 128 },
+        "guestName": { "type": "string", "maxLength": 40 },
+        "guestRole": { "type": "string", "enum": ["a", "b"] },
+        "status": { "type": "string", "enum": ["waiting", "playing", "finished"] },
+        "turn": { "type": "string", "enum": ["A", "B"] },
+        "winner": { "type": "string", "enum": ["", "A", "B", "draw"] },
+        "moveNonce": { "type": "integer" },
+        "state": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "gameId", "hostId", "hostName", "hostRole", "guestId", "guestName", "guestRole", "status", "turn", "winner", "moveNonce", "state", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -238,6 +291,10 @@
       "schema": "GameScore",
       "description": "Saved scores and best records across couple browser games."
     },
+    "/rooms/{roomId}/pet/{petId}": {
+      "schema": "SharedPet",
+      "description": "Shared couple virtual pet document (companion) with live stats and care leaderboard."
+    },
     "/duoPhotobox/{sessionCode}": {
       "schema": "DuoPhotoboxSession",
       "description": "Paired two-device photobox session coordinated by an auto-generated host code."
@@ -245,6 +302,11 @@
     "/duoPhotobox/{sessionCode}/frames/{frameId}": {
       "schema": "DuoPhotoboxFrame",
       "description": "Individual captured frames for host_0..host_3 and guest_0..guest_3."
+    },
+    "/duoGames/{sessionCode}": {
+      "schema": "DuoGameSession",
+      "description": "Real-time long-distance multiplayer game session paired via an auto-generated host code."
     }
   }
 }
+

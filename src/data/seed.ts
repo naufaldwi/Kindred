@@ -1,5 +1,6 @@
 import type { CoupleWorkspaceData } from '../types';
-import { getRecentDays } from '../utils/rules';
+import { getRecentDays, todayIso } from '../utils/rules';
+import { createSeedDemoPet } from '../utils/pet';
 
 export const EDITORIAL_IMAGES = {
   picnic: '/src/assets/images/hero_couple_picnic_1797923164622.jpg',
@@ -165,6 +166,7 @@ export function createBlankWorkspace(): CoupleWorkspaceData {
       { id: 'partner_b', partnerRole: 'b', coffeeOrder: '', comfortMeal: '', flowersOrScent: '', allergies: '', sizes: '', wishlist: '' },
     ],
     gameScores: createEmptyGameScores(),
+    pet: null,
   };
 }
 
@@ -436,5 +438,6 @@ export function createSeedWorkspace(): CoupleWorkspaceData {
       snakes: { id: 'snakes', gameId: 'snakes', partnerAWins: 2, partnerBWins: 1, drawsOrMatches: 0, bestMoves: 0, roundsPlayed: 3 },
       uno: { id: 'uno', gameId: 'uno', partnerAWins: 1, partnerBWins: 2, drawsOrMatches: 0, bestMoves: 0, roundsPlayed: 3 },
     },
+    pet: createSeedDemoPet(todayIso()),
   };
 }

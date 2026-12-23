@@ -1,4 +1,4 @@
-export type AppTab = 'overview' | 'games' | 'planner' | 'memories' | 'photobox';
+export type AppTab = 'overview' | 'games' | 'pet' | 'planner' | 'memories' | 'photobox';
 
 export type PlannerSubTab = 'dates' | 'goals' | 'activities' | 'milestones';
 
@@ -10,6 +10,59 @@ export type GameId =
   | 'monopoly'
   | 'snakes'
   | 'uno';
+
+export type OnlineGameId = 'uno' | 'monopoly' | 'snakes' | 'tic-tac-toe' | 'memory-match';
+export type DuoGameStatus = 'waiting' | 'playing' | 'finished';
+
+export interface DuoGameSession<TState = Record<string, unknown>> {
+  code: string;
+  gameId: OnlineGameId;
+  hostId: string;
+  hostName: string;
+  hostRole: 'a' | 'b';
+  guestId: string;
+  guestName: string;
+  guestRole: 'a' | 'b';
+  status: DuoGameStatus;
+  turn: 'A' | 'B';
+  winner: 'A' | 'B' | 'draw' | null;
+  moveNonce: number;
+  state: TState;
+}
+
+export type PetSpecies = 'cat' | 'bunny' | 'shiba' | 'frog';
+export type PetActionType = 'feed' | 'play' | 'clean' | 'sleep' | 'treat';
+export type PetMood = 'ecstatic' | 'happy' | 'okay' | 'hungry' | 'sleepy' | 'sad';
+export type PetStage = 'baby' | 'young' | 'adult' | 'thriving';
+
+export interface PetCareLogEntry {
+  partnerRole: 'a' | 'b';
+  action: PetActionType;
+  atMs: number;
+}
+
+export interface SharedPet {
+  adopted: boolean;
+  name: string;
+  species: PetSpecies;
+  adoptedDate: string; // YYYY-MM-DD
+  hunger: number; // 0..100
+  happiness: number; // 0..100
+  cleanliness: number; // 0..100
+  energy: number; // 0..100
+  xp: number;
+  lastTickMs: number;
+  todayDate: string; // YYYY-MM-DD
+  partnerACarePoints: number;
+  partnerBCarePoints: number;
+  partnerAActions: number;
+  partnerBActions: number;
+  partnerATodayActions: number;
+  partnerBTodayActions: number;
+  partnerALastActionAt: number;
+  partnerBLastActionAt: number;
+  recentLog: PetCareLogEntry[]; // bounded <= 8
+}
 
 export type RelationshipType = 'dating' | 'anniversary' | 'wedding' | 'custom';
 
@@ -129,6 +182,7 @@ export interface CoupleWorkspaceData {
   memories: MemoryItem[];
   preferences: [PartnerPreferences, PartnerPreferences];
   gameScores: Record<GameId, GameScore>;
+  pet?: SharedPet | null;
 }
 
 export type PhotoboxFilterId = 'original' | 'warm' | 'bw' | 'rose' | 'vintage';
@@ -161,4 +215,3 @@ export interface DuoPhotoboxFrame {
   slot: number;
   imageUrl: string;
 }
-

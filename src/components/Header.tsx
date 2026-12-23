@@ -28,6 +28,7 @@ export function Header({
   const navItems: ReadonlyArray<{ id: AppTab; label: string }> = [
     { id: 'overview', label: t.navOverview },
     { id: 'games', label: t.navGames },
+    { id: 'pet', label: t.navPet },
     { id: 'planner', label: t.navPlanner },
     { id: 'memories', label: t.navMemories },
     { id: 'photobox', label: t.navPhotobox },
@@ -51,7 +52,7 @@ export function Header({
           Kindred
         </button>
 
-        <nav aria-label="Primary" className="hidden md:flex items-center gap-7">
+        <nav aria-label="Primary" className="hidden md:flex items-center gap-5 lg:gap-7">
           {navItems.map((item) => {
             const isActive = activeTab === item.id;
             return (
@@ -106,7 +107,7 @@ export function Header({
 
       <nav
         aria-label="Mobile"
-        className="md:hidden flex items-center justify-between gap-0.5 px-3 pb-2.5 -mt-0.5"
+        className="md:hidden flex items-center justify-between gap-0.5 px-2.5 pb-2.5 -mt-0.5 overflow-x-auto"
       >
         {navItems.map((item) => {
           const isActive = activeTab === item.id;

@@ -3,7 +3,9 @@ import { ArrowRight, Cake, Camera, Check, Copy, Heart } from 'lucide-react';
 import type { AppTab, CoupleWorkspaceData, PartnerPreferences, PlannerSubTab } from '../types';
 import type { TranslationDict } from '../i18n/translations';
 import { MOOD_OPTIONS } from '../data/seed';
-import { computeCountdown, computeDaysTogether, computeStreak, formatShortDate } from '../utils/rules';
+import { computeCountdown, computeDaysTogether, computeStreak, formatShortDate, todayIso } from '../utils/rules';
+import { computeDecayedPetStats, computePetCareComparison } from '../utils/pet';
+import { PetAvatar } from './PetView';
 
 interface OverviewViewProps {
   data: CoupleWorkspaceData;
@@ -94,6 +96,26 @@ export function OverviewView({
 
   const moodLabel = (mood: string) =>
     t.moods[mood as keyof TranslationDict['moods']] || mood || t.notSetYet;
+
+  const petStats = data.pet ? computeDecayedPetStats(data.pet, now.getTime()) : null;
+  const petCare = data.pet ? computePetCareComparison(data.pet, todayIso()) : null;
+  const petMoodLabel = (m: NonNullable<typeof petStats>['mood']) => {
+    switch (m) {
+      case 'ecstatic': return t.petMoodEcstatic;
+      case 'happy': return t.petMoodHappy;
+      case 'okay': return t.petMoodOkay;
+      case 'hungry': return t.petMoodHungry;
+      case 'sleepy': return t.petMoodSleepy;
+      case 'sad': return t.petMoodSad;
+    }
+  };
+  const petLeaderShort = !petCare
+    ? ''
+    : petCare.leader === 'none'
+    ? t.petLeaderNone
+    : petCare.leader === 'tie'
+    ? t.petLeaderTie
+    : `${petCare.leader === 'a' ? nameA : nameB} ${t.petLeadsSuffix}`;
 
   const handleCopyCode = async () => {
     try {
@@ -380,6 +402,42 @@ export function OverviewView({
                 className="inline-flex items-center gap-1 text-xs font-medium text-[#1c1c1a] hover:text-[#be123c] shrink-0 cursor-pointer whitespace-nowrap"
               >
                 {t.browseMemories} <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            <div className="p-5 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3 min-w-0">
+                {data.pet && petStats && (
+                  <div className="shrink-0">
+                    <PetAvatar species={data.pet.species} mood={petStats.mood} stage={petStats.stage} size="sm" />
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <div className="text-xs text-[#5c5b57]">
+                    {t.petDashTitle}
+                    {petStats && (
+                      <>
+                        <span aria-hidden="true" className="mx-1.5">·</span>
+                        <span className="font-mono tabular-nums">{petStats.overallHealth}%</span>
+                      </>
+                    )}
+                  </div>
+                  <div className="font-display text-base font-medium text-[#1c1c1a] truncate">
+                    {data.pet && petStats
+                      ? `${data.pet.name} · ${petMoodLabel(petStats.mood)}`
+                      : t.petAdoptTitle}
+                  </div>
+                  {petLeaderShort && (
+                    <div className="text-[11px] text-[#5c5b57] truncate">{petLeaderShort}</div>
+                  )}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('pet')}
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#1c1c1a] hover:text-[#be123c] shrink-0 cursor-pointer whitespace-nowrap"
+              >
+                {data.pet ? t.petOpenBtn : t.petAdoptBtn} <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>

@@ -396,6 +396,77 @@ service cloud.firestore {
           && isRoomMember(roomId);
         allow delete: if false;
       }
+
+      // Subcollection: Shared Couple Virtual Pet
+      match /pet/{petId} {
+        allow get: if isSignedIn() && isValidId(roomId) && isValidId(petId) && isRoomMember(roomId);
+        allow list: if isSignedIn() && isValidId(roomId) && isRoomMember(roomId);
+        allow create: if isVerified() && isValidId(roomId) && isValidId(petId)
+          && isValidSharedPet(incoming())
+          && incoming().authorId == request.auth.uid
+          && incoming().updatedAt == request.time
+          && isRoomMember(roomId);
+        allow update: if isVerified() && isValidId(roomId) && isValidId(petId)
+          && isValidSharedPet(incoming())
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'hunger', 'happiness', 'cleanliness', 'energy', 'xp',
+            'lastTickMs', 'todayDate',
+            'partnerACarePoints', 'partnerBCarePoints',
+            'partnerAActions', 'partnerBActions',
+            'partnerATodayActions', 'partnerBTodayActions',
+            'partnerALastActionAt', 'partnerBLastActionAt',
+            'recentLog', 'updatedAt'
+          ])
+          && isRoomMember(roomId);
+        allow delete: if false;
+      }
+    }
+
+    function isValidSharedPet(data) {
+      return data.keys().hasAll([
+          'adopted', 'name', 'species', 'adoptedDate',
+          'hunger', 'happiness', 'cleanliness', 'energy', 'xp',
+          'lastTickMs', 'todayDate',
+          'partnerACarePoints', 'partnerBCarePoints',
+          'partnerAActions', 'partnerBActions',
+          'partnerATodayActions', 'partnerBTodayActions',
+          'partnerALastActionAt', 'partnerBLastActionAt',
+          'recentLog', 'authorId', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'adopted', 'name', 'species', 'adoptedDate',
+          'hunger', 'happiness', 'cleanliness', 'energy', 'xp',
+          'lastTickMs', 'todayDate',
+          'partnerACarePoints', 'partnerBCarePoints',
+          'partnerAActions', 'partnerBActions',
+          'partnerATodayActions', 'partnerBTodayActions',
+          'partnerALastActionAt', 'partnerBLastActionAt',
+          'recentLog', 'authorId', 'updatedAt'
+        ])
+        && data.adopted is bool
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 24
+        && data.species in ['cat', 'bunny', 'shiba', 'frog']
+        && isDateString(data.adoptedDate)
+        && data.hunger is int && data.hunger >= 0 && data.hunger <= 100
+        && data.happiness is int && data.happiness >= 0 && data.happiness <= 100
+        && data.cleanliness is int && data.cleanliness >= 0 && data.cleanliness <= 100
+        && data.energy is int && data.energy >= 0 && data.energy <= 100
+        && data.xp is int && data.xp >= 0 && data.xp <= 100000
+        && data.lastTickMs is int && data.lastTickMs >= 0 && data.lastTickMs <= 9999999999999
+        && isDateString(data.todayDate)
+        && data.partnerACarePoints is int && data.partnerACarePoints >= 0 && data.partnerACarePoints <= 1000000
+        && data.partnerBCarePoints is int && data.partnerBCarePoints >= 0 && data.partnerBCarePoints <= 1000000
+        && data.partnerAActions is int && data.partnerAActions >= 0 && data.partnerAActions <= 100000
+        && data.partnerBActions is int && data.partnerBActions >= 0 && data.partnerBActions <= 100000
+        && data.partnerATodayActions is int && data.partnerATodayActions >= 0 && data.partnerATodayActions <= 1000
+        && data.partnerBTodayActions is int && data.partnerBTodayActions >= 0 && data.partnerBTodayActions <= 1000
+        && data.partnerALastActionAt is int && data.partnerALastActionAt >= 0 && data.partnerALastActionAt <= 9999999999999
+        && data.partnerBLastActionAt is int && data.partnerBLastActionAt >= 0 && data.partnerBLastActionAt <= 9999999999999
+        && data.recentLog is list && data.recentLog.size() <= 8
+        && (data.recentLog.size() == 0 || data.recentLog[0] is map)
+        && isValidId(data.authorId)
+        && data.updatedAt is timestamp;
     }
 
     // --- Duo Photobox (Two-Device Synchronized Sessions) ---
@@ -531,6 +602,78 @@ service cloud.firestore {
 
         allow delete: if isVerified() && isValidId(sessionCode) && isValidId(frameId) && isDuoMember(sessionCode);
       }
+    }
+
+    // --- Long-Distance Online Multiplayer Games (Two-Device Sessions) ---
+    function isValidDuoGameSession(data) {
+      return data.keys().hasAll([
+          'code', 'gameId', 'hostId', 'hostName', 'hostRole',
+          'guestId', 'guestName', 'guestRole',
+          'status', 'turn', 'winner', 'moveNonce', 'state',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'code', 'gameId', 'hostId', 'hostName', 'hostRole',
+          'guestId', 'guestName', 'guestRole',
+          'status', 'turn', 'winner', 'moveNonce', 'state',
+          'createdAt', 'updatedAt'
+        ])
+        && data.code is string && data.code.size() == 11 && data.code.matches('^PLAY-[A-Z0-9]{6}$')
+        && data.gameId in ['uno', 'monopoly', 'snakes', 'tic-tac-toe', 'memory-match']
+        && isValidId(data.hostId)
+        && data.hostName is string && data.hostName.size() >= 1 && data.hostName.size() <= 40
+        && data.hostRole in ['a', 'b']
+        && data.guestId is string && data.guestId.size() <= 128
+        && data.guestName is string && data.guestName.size() <= 40
+        && data.guestRole in ['a', 'b']
+        && data.status in ['waiting', 'playing', 'finished']
+        && data.turn in ['A', 'B']
+        && data.winner in ['', 'A', 'B', 'draw']
+        && data.moveNonce is int && data.moveNonce >= 0 && data.moveNonce <= 1000000
+        && data.state is map && data.state.size() <= 16
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /duoGames/{sessionCode} {
+      // Exact code lookup only: allows checking code availability, open lobby inspection, and paired players.
+      allow get: if isSignedIn() && isValidId(sessionCode)
+        && (resource == null
+          || existing().hostId == request.auth.uid
+          || existing().guestId == request.auth.uid
+          || existing().guestId == '');
+      allow list: if false;
+
+      allow create: if isVerified() && isValidId(sessionCode)
+        && isValidDuoGameSession(incoming())
+        && incoming().code == sessionCode
+        && incoming().hostId == request.auth.uid
+        && incoming().guestId == ''
+        && incoming().status == 'waiting'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified() && isValidId(sessionCode)
+        && isValidDuoGameSession(incoming())
+        && incoming().code == existing().code
+        && incoming().gameId == existing().gameId
+        && incoming().hostId == existing().hostId
+        && incoming().hostRole == existing().hostRole
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Partner joins open lobby
+          (existing().guestId == '' && incoming().guestId == request.auth.uid
+            && request.auth.uid != existing().hostId
+            && incoming().status == 'playing'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['guestId', 'guestName', 'guestRole', 'status', 'updatedAt'])) ||
+          // Action 2: Host or guest makes a move or resets the round
+          ((request.auth.uid == existing().hostId || request.auth.uid == existing().guestId)
+            && incoming().guestId == existing().guestId
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'turn', 'winner', 'moveNonce', 'state', 'updatedAt']))
+        );
+
+      allow delete: if isVerified() && isValidId(sessionCode) && existing().hostId == request.auth.uid;
     }
   }
 }

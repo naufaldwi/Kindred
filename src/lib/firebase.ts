@@ -22,19 +22,24 @@ import type {
   CoupleRoom,
   CoupleWorkspaceData,
   DatePlan,
+  DuoGameSession,
   DuoPhotoboxFrame,
   DuoPhotoboxSession,
   GameId,
   GameScore,
   MemoryItem,
   Milestone,
+  OnlineGameId,
   PartnerPreferences,
+  PetCareLogEntry,
+  PetSpecies,
   PhotoboxFilterId,
   PhotoboxFrameId,
   PhotoboxLayoutId,
   RelationshipType,
   SharedActivity,
   SharedGoal,
+  SharedPet,
 } from '../types';
 import {
   generateDuoCode,
@@ -43,6 +48,11 @@ import {
   normalizeDuoCode,
   type PhotoboxCountdownSec,
 } from '../utils/photobox';
+import {
+  generatePlayCode,
+  isValidPlayCode,
+  normalizePlayCode,
+} from '../utils/duoGames';
 import {
   createEmptyGameScores,
   isLegacyDemoDoc,
@@ -333,7 +343,7 @@ export async function loadCloudWorkspace(roomId: string): Promise<CoupleWorkspac
       loveNoteAuthor: String(rData.loveNoteAuthor || ''),
     };
 
-    const [mSnap, dSnap, gSnap, aSnap, memSnap, pSnap, sSnap] = await Promise.all([
+    const [mSnap, dSnap, gSnap, aSnap, memSnap, pSnap, sSnap, petSnap] = await Promise.all([
       getDocs(query(collection(db, 'rooms', roomId, 'milestones'), limit(40))),
       getDocs(query(collection(db, 'rooms', roomId, 'dates'), limit(80))),
       getDocs(query(collection(db, 'rooms', roomId, 'goals'), limit(80))),
@@ -341,6 +351,7 @@ export async function loadCloudWorkspace(roomId: string): Promise<CoupleWorkspac
       getDocs(query(collection(db, 'rooms', roomId, 'memories'), limit(60))),
       getDocs(query(collection(db, 'rooms', roomId, 'preferences'), limit(4))),
       getDocs(query(collection(db, 'rooms', roomId, 'gameScores'), limit(10))),
+      getDoc(doc(db, 'rooms', roomId, 'pet', 'companion')).catch(() => null),
     ]);
 
     const cleanupTasks: Promise<unknown>[] = [];
@@ -530,6 +541,8 @@ export async function loadCloudWorkspace(roomId: string): Promise<CoupleWorkspac
       await Promise.all(cleanupTasks);
     }
 
+    const pet = petSnap && petSnap.exists() ? mapSharedPetDoc(petSnap.data()) : null;
+
     return {
       room,
       milestones,
@@ -539,6 +552,7 @@ export async function loadCloudWorkspace(roomId: string): Promise<CoupleWorkspac
       memories,
       preferences: [prefA, prefB],
       gameScores,
+      pet,
     };
   } catch (error) {
     handleFirestoreError(error, OperationType.GET, path);
@@ -942,4 +956,326 @@ export async function deleteDuoSession(code: string): Promise<void> {
     handleFirestoreError(error, OperationType.DELETE, path);
   }
 }
+
+// --- Shared Couple Virtual Pet ---
+
+function mapSharedPetDoc(raw: Record<string, unknown>): SharedPet {
+  const speciesRaw = String(raw.species || 'shiba');
+  const species: PetSpecies =
+    speciesRaw === 'cat' || speciesRaw === 'bunny' || speciesRaw === 'frog' ? speciesRaw : 'shiba';
+  const rawLog = Array.isArray(raw.recentLog) ? raw.recentLog : [];
+  const recentLog: PetCareLogEntry[] = rawLog
+    .slice(0, 8)
+    .filter((entry): entry is Record<string, unknown> => Boolean(entry && typeof entry === 'object'))
+    .map((entry) => ({
+      partnerRole: entry.partnerRole === 'b' ? 'b' : 'a',
+      action: (['feed', 'play', 'clean', 'sleep', 'treat'].includes(String(entry.action))
+        ? String(entry.action)
+        : 'feed') as PetCareLogEntry['action'],
+      atMs: Math.max(0, Math.round(Number(entry.atMs || 0))),
+    }));
+
+  return {
+    adopted: Boolean(raw.adopted),
+    name: String(raw.name || 'Mochi').slice(0, 24),
+    species,
+    adoptedDate: String(raw.adoptedDate || '2026-01-01'),
+    hunger: Math.max(0, Math.min(100, Math.round(Number(raw.hunger ?? 75)))),
+    happiness: Math.max(0, Math.min(100, Math.round(Number(raw.happiness ?? 75)))),
+    cleanliness: Math.max(0, Math.min(100, Math.round(Number(raw.cleanliness ?? 75)))),
+    energy: Math.max(0, Math.min(100, Math.round(Number(raw.energy ?? 75)))),
+    xp: Math.max(0, Math.min(100000, Math.round(Number(raw.xp || 0)))),
+    lastTickMs: Math.max(0, Math.round(Number(raw.lastTickMs || Date.now()))),
+    todayDate: String(raw.todayDate || '2026-01-01'),
+    partnerACarePoints: Math.max(0, Math.round(Number(raw.partnerACarePoints || 0))),
+    partnerBCarePoints: Math.max(0, Math.round(Number(raw.partnerBCarePoints || 0))),
+    partnerAActions: Math.max(0, Math.round(Number(raw.partnerAActions || 0))),
+    partnerBActions: Math.max(0, Math.round(Number(raw.partnerBActions || 0))),
+    partnerATodayActions: Math.max(0, Math.round(Number(raw.partnerATodayActions || 0))),
+    partnerBTodayActions: Math.max(0, Math.round(Number(raw.partnerBTodayActions || 0))),
+    partnerALastActionAt: Math.max(0, Math.round(Number(raw.partnerALastActionAt || 0))),
+    partnerBLastActionAt: Math.max(0, Math.round(Number(raw.partnerBLastActionAt || 0))),
+    recentLog,
+  };
+}
+
+export function subscribeCloudPet(
+  roomId: string,
+  onUpdate: (pet: SharedPet | null) => void,
+  onError?: (err: unknown) => void
+): Unsubscribe {
+  const ref = doc(db, 'rooms', roomId, 'pet', 'companion');
+  return onSnapshot(
+    ref,
+    (snap) => {
+      if (!snap.exists()) {
+        onUpdate(null);
+        return;
+      }
+      onUpdate(mapSharedPetDoc(snap.data()));
+    },
+    (err) => {
+      if (onError) onError(err);
+    }
+  );
+}
+
+export async function saveCloudPet(roomId: string, pet: SharedPet, uid: string): Promise<void> {
+  const path = `rooms/${roomId}/pet/companion`;
+  try {
+    const ref = doc(db, 'rooms', roomId, 'pet', 'companion');
+    const snap = await withOfflineRetry(() => getDoc(ref));
+    const boundedLog = pet.recentLog.slice(0, 8).map((e) => ({
+      partnerRole: e.partnerRole,
+      action: e.action,
+      atMs: Math.max(0, Math.round(e.atMs)),
+    }));
+
+    if (snap.exists()) {
+      await updateDoc(ref, {
+        name: pet.name.slice(0, 24),
+        hunger: Math.max(0, Math.min(100, Math.round(pet.hunger))),
+        happiness: Math.max(0, Math.min(100, Math.round(pet.happiness))),
+        cleanliness: Math.max(0, Math.min(100, Math.round(pet.cleanliness))),
+        energy: Math.max(0, Math.min(100, Math.round(pet.energy))),
+        xp: Math.max(0, Math.min(100000, Math.round(pet.xp))),
+        lastTickMs: Math.max(0, Math.round(pet.lastTickMs)),
+        todayDate: pet.todayDate,
+        partnerACarePoints: Math.max(0, Math.round(pet.partnerACarePoints)),
+        partnerBCarePoints: Math.max(0, Math.round(pet.partnerBCarePoints)),
+        partnerAActions: Math.max(0, Math.round(pet.partnerAActions)),
+        partnerBActions: Math.max(0, Math.round(pet.partnerBActions)),
+        partnerATodayActions: Math.max(0, Math.round(pet.partnerATodayActions)),
+        partnerBTodayActions: Math.max(0, Math.round(pet.partnerBTodayActions)),
+        partnerALastActionAt: Math.max(0, Math.round(pet.partnerALastActionAt)),
+        partnerBLastActionAt: Math.max(0, Math.round(pet.partnerBLastActionAt)),
+        recentLog: boundedLog,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await setDoc(ref, {
+        adopted: true,
+        name: pet.name.slice(0, 24),
+        species: pet.species,
+        adoptedDate: pet.adoptedDate,
+        hunger: Math.max(0, Math.min(100, Math.round(pet.hunger))),
+        happiness: Math.max(0, Math.min(100, Math.round(pet.happiness))),
+        cleanliness: Math.max(0, Math.min(100, Math.round(pet.cleanliness))),
+        energy: Math.max(0, Math.min(100, Math.round(pet.energy))),
+        xp: Math.max(0, Math.min(100000, Math.round(pet.xp))),
+        lastTickMs: Math.max(0, Math.round(pet.lastTickMs)),
+        todayDate: pet.todayDate,
+        partnerACarePoints: Math.max(0, Math.round(pet.partnerACarePoints)),
+        partnerBCarePoints: Math.max(0, Math.round(pet.partnerBCarePoints)),
+        partnerAActions: Math.max(0, Math.round(pet.partnerAActions)),
+        partnerBActions: Math.max(0, Math.round(pet.partnerBActions)),
+        partnerATodayActions: Math.max(0, Math.round(pet.partnerATodayActions)),
+        partnerBTodayActions: Math.max(0, Math.round(pet.partnerBTodayActions)),
+        partnerALastActionAt: Math.max(0, Math.round(pet.partnerALastActionAt)),
+        partnerBLastActionAt: Math.max(0, Math.round(pet.partnerBLastActionAt)),
+        recentLog: boundedLog,
+        authorId: uid,
+        updatedAt: serverTimestamp(),
+      });
+    }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+// --- Long-Distance Online Multiplayer Games (Two-Device Real-Time Sync) ---
+
+function stripUndefinedDeep<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T;
+}
+
+function mapDuoGameDoc<TState>(raw: Record<string, unknown>, fallbackCode: string): DuoGameSession<TState> {
+  const winnerRaw = String(raw.winner || '');
+  const winner: DuoGameSession<TState>['winner'] =
+    winnerRaw === 'A' || winnerRaw === 'B' || winnerRaw === 'draw' ? winnerRaw : null;
+  const gameIdRaw = String(raw.gameId || 'uno');
+  const gameId: OnlineGameId = ['uno', 'monopoly', 'snakes', 'tic-tac-toe', 'memory-match'].includes(gameIdRaw)
+    ? (gameIdRaw as OnlineGameId)
+    : 'uno';
+  return {
+    code: String(raw.code || fallbackCode),
+    gameId,
+    hostId: String(raw.hostId || ''),
+    hostName: String(raw.hostName || 'Host'),
+    hostRole: raw.hostRole === 'b' ? 'b' : 'a',
+    guestId: String(raw.guestId || ''),
+    guestName: String(raw.guestName || ''),
+    guestRole: raw.guestRole === 'a' ? 'a' : 'b',
+    status: (['waiting', 'playing', 'finished'].includes(String(raw.status))
+      ? String(raw.status)
+      : 'waiting') as DuoGameSession<TState>['status'],
+    turn: raw.turn === 'B' ? 'B' : 'A',
+    winner,
+    moveNonce: Math.max(0, Math.round(Number(raw.moveNonce || 0))),
+    state: (raw.state || {}) as TState,
+  };
+}
+
+export async function createDuoGameSession<TState extends object>(params: {
+  gameId: OnlineGameId;
+  hostId: string;
+  hostName: string;
+  hostRole: 'a' | 'b';
+  initialState: TState;
+}): Promise<DuoGameSession<TState>> {
+  let code = generatePlayCode();
+  let path = `duoGames/${code}`;
+  try {
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      try {
+        const existing = await withOfflineRetry(() => getDoc(doc(db, 'duoGames', code)));
+        if (!existing.exists()) break;
+      } catch (probeErr) {
+        if (isOfflineError(probeErr)) throw probeErr;
+      }
+      code = generatePlayCode();
+      path = `duoGames/${code}`;
+    }
+
+    const cleanState = stripUndefinedDeep(params.initialState);
+    const session: DuoGameSession<TState> = {
+      code,
+      gameId: params.gameId,
+      hostId: params.hostId,
+      hostName: (params.hostName.trim() || 'Host').slice(0, 40),
+      hostRole: params.hostRole,
+      guestId: '',
+      guestName: '',
+      guestRole: params.hostRole === 'a' ? 'b' : 'a',
+      status: 'waiting',
+      turn: 'A',
+      winner: null,
+      moveNonce: 0,
+      state: cleanState,
+    };
+
+    await setDoc(doc(db, 'duoGames', code), {
+      ...session,
+      winner: '',
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    return session;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export async function joinDuoGameSession<TState>(params: {
+  rawCode: string;
+  expectedGameId?: OnlineGameId;
+  userId: string;
+  userName: string;
+  userRole: 'a' | 'b';
+}): Promise<{ session: DuoGameSession<TState>; seat: 'A' | 'B' }> {
+  const code = normalizePlayCode(params.rawCode);
+  if (!isValidPlayCode(code)) {
+    throw new Error('INVALID_CODE');
+  }
+  const path = `duoGames/${code}`;
+  try {
+    const ref = doc(db, 'duoGames', code);
+    const snap = await withOfflineRetry(() => getDoc(ref));
+    if (!snap.exists()) {
+      throw new Error('NOT_FOUND');
+    }
+    const raw = snap.data();
+    const mapped = mapDuoGameDoc<TState>(raw, code);
+    if (params.expectedGameId && mapped.gameId !== params.expectedGameId) {
+      throw new Error('WRONG_GAME');
+    }
+    if (mapped.hostId === params.userId) {
+      return { session: mapped, seat: 'A' };
+    }
+    if (mapped.guestId === params.userId) {
+      return { session: mapped, seat: 'B' };
+    }
+    if (mapped.guestId && mapped.guestId !== '') {
+      throw new Error('SESSION_FULL');
+    }
+
+    const safeName = (params.userName.trim() || 'Partner').slice(0, 40);
+    await updateDoc(ref, {
+      guestId: params.userId,
+      guestName: safeName,
+      guestRole: params.userRole,
+      status: 'playing',
+      updatedAt: serverTimestamp(),
+    });
+    return {
+      session: {
+        ...mapped,
+        guestId: params.userId,
+        guestName: safeName,
+        guestRole: params.userRole,
+        status: 'playing',
+      },
+      seat: 'B',
+    };
+  } catch (error) {
+    if (error instanceof Error && ['INVALID_CODE', 'NOT_FOUND', 'SESSION_FULL', 'WRONG_GAME'].includes(error.message)) {
+      throw error;
+    }
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export function subscribeDuoGameSession<TState>(
+  code: string,
+  onUpdate: (session: DuoGameSession<TState> | null) => void,
+  onError: (err: unknown) => void
+): Unsubscribe {
+  const ref = doc(db, 'duoGames', code);
+  return onSnapshot(
+    ref,
+    (snap) => {
+      if (!snap.exists()) {
+        onUpdate(null);
+        return;
+      }
+      onUpdate(mapDuoGameDoc<TState>(snap.data(), code));
+    },
+    (err) => onError(err)
+  );
+}
+
+export async function updateDuoGameSession<TState extends object>(
+  code: string,
+  patch: {
+    status: DuoGameSession<TState>['status'];
+    turn: 'A' | 'B';
+    winner: 'A' | 'B' | 'draw' | null;
+    moveNonce: number;
+    state: TState;
+  }
+): Promise<void> {
+  const path = `duoGames/${code}`;
+  try {
+    await updateDoc(doc(db, 'duoGames', code), {
+      status: patch.status,
+      turn: patch.turn,
+      winner: patch.winner ?? '',
+      moveNonce: Math.max(0, Math.round(patch.moveNonce)),
+      state: stripUndefinedDeep(patch.state),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function deleteDuoGameSession(code: string): Promise<void> {
+  const path = `duoGames/${code}`;
+  try {
+    await deleteDoc(doc(db, 'duoGames', code));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
 

@@ -9,6 +9,7 @@ import { GamesView } from './components/GamesView';
 import { PlannerView } from './components/PlannerView';
 import { MemoriesView } from './components/MemoriesView';
 import { PhotoboxView } from './components/PhotoboxView';
+import { PetView } from './components/PetView';
 import { RoomModal } from './components/RoomModal';
 import { TRANSLATIONS, type LanguageCode } from './i18n/translations';
 import type {
@@ -21,12 +22,16 @@ import type {
   MemoryItem,
   Milestone,
   PartnerPreferences,
+  PetActionType,
+  PetSpecies,
   PlannerSubTab,
   RelationshipType,
   SharedActivity,
   SharedGoal,
 } from './types';
 import { createBlankWorkspace, createEmptyGameScores, createSeedWorkspace } from './data/seed';
+import { applyPetCareAction, createAdoptedPet } from './utils/pet';
+import { todayIso } from './utils/rules';
 import {
   auth,
   deleteCloudDoc,
@@ -34,8 +39,10 @@ import {
   joinCloudRoomByCode,
   loadCloudWorkspace,
   resetCloudRoomToBlank,
+  saveCloudPet,
   signInWithGoogle,
   signOutUser,
+  subscribeCloudPet,
   updateCloudRoom,
   upsertCloudDoc,
   upsertDocEnsureExists,
@@ -68,6 +75,7 @@ function loadLocalWorkspace(): CoupleWorkspaceData {
           ...seed.gameScores,
           ...(parsed.gameScores || {}),
         },
+        pet: parsed.pet !== undefined ? parsed.pet : seed.pet,
       };
     }
   } catch {
@@ -183,6 +191,21 @@ function KindredApp() {
     });
     return unsub;
   }, []);
+
+  // Real-time cloud subscription for shared couple pet
+  useEffect(() => {
+    if (!user || !roomId || isDemo) return;
+    const unsub = subscribeCloudPet(
+      roomId,
+      (remotePet) => {
+        setData((prev) => ({ ...prev, pet: remotePet }));
+      },
+      () => {
+        // ignore transient subscription errors
+      }
+    );
+    return unsub;
+  }, [user, roomId, isDemo]);
 
   const handleNavigate = (tab: AppTab, subTab?: PlannerSubTab) => {
     setActiveTab(tab);
@@ -390,6 +413,72 @@ function KindredApp() {
         user!.uid
       )
     );
+  };
+
+  const recordGameOutcome = (
+    gameId: GameId,
+    outcome: 'a' | 'b' | 'draw' | 'bot',
+    bestMoves?: number
+  ) => {
+    const cur = data.gameScores[gameId];
+    const nextBestMoves =
+      bestMoves && bestMoves > 0
+        ? cur.bestMoves === 0
+          ? bestMoves
+          : Math.min(cur.bestMoves, bestMoves)
+        : cur.bestMoves;
+    const patch: Partial<GameScore> = {
+      partnerAWins: cur.partnerAWins + (outcome === 'a' ? 1 : 0),
+      partnerBWins: cur.partnerBWins + (outcome === 'b' ? 1 : 0),
+      drawsOrMatches: cur.drawsOrMatches + (outcome === 'draw' ? 1 : 0),
+      roundsPlayed: cur.roundsPlayed + 1,
+      bestMoves: nextBestMoves,
+    };
+    const nextMerged: GameScore = { ...cur, ...patch, gameId };
+    setData((prev) => ({
+      ...prev,
+      gameScores: {
+        ...prev.gameScores,
+        [gameId]: nextMerged,
+      },
+    }));
+    syncWrite(() =>
+      upsertDocEnsureExists(
+        roomId!,
+        'gameScores',
+        gameId,
+        nextMerged as unknown as Record<string, unknown>,
+        patch as Record<string, unknown>,
+        user!.uid
+      )
+    );
+  };
+
+  const handleAdoptPet = (name: string, species: PetSpecies) => {
+    const created = createAdoptedPet(name, species, todayIso(), Date.now());
+    setData((prev) => ({ ...prev, pet: created }));
+    if (user && roomId && !isDemo) {
+      syncWrite(() => saveCloudPet(roomId, created, user.uid));
+    }
+  };
+
+  const handleCarePet = (action: PetActionType, actorRole: 'a' | 'b') => {
+    if (!data.pet) return;
+    const updated = applyPetCareAction(data.pet, action, actorRole, todayIso(), Date.now());
+    setData((prev) => ({ ...prev, pet: updated }));
+    if (user && roomId && !isDemo) {
+      syncWrite(() => saveCloudPet(roomId, updated, user.uid));
+    }
+  };
+
+  const handleRenamePet = (name: string) => {
+    const trimmed = name.trim().slice(0, 24);
+    if (!trimmed || !data.pet) return;
+    const updated = { ...data.pet, name: trimmed };
+    setData((prev) => ({ ...prev, pet: updated }));
+    if (user && roomId && !isDemo) {
+      syncWrite(() => saveCloudPet(roomId, updated, user.uid));
+    }
   };
 
   const addDate = (item: Omit<DatePlan, 'id'>) => {
@@ -770,10 +859,26 @@ function KindredApp() {
         {activeTab === 'games' && (
           <GamesView
             room={data.room}
+            myRole={myRole}
+            userId={user?.uid || null}
+            isDemo={isDemo}
             lang={lang}
             t={t}
             scores={data.gameScores}
+            onRecordOutcome={recordGameOutcome}
             onUpdateScore={updateGameScore}
+          />
+        )}
+        {activeTab === 'pet' && (
+          <PetView
+            pet={data.pet}
+            room={data.room}
+            myRole={myRole}
+            isDemo={isDemo}
+            t={t}
+            onAdoptPet={handleAdoptPet}
+            onCarePet={handleCarePet}
+            onRenamePet={handleRenamePet}
           />
         )}
         {activeTab === 'planner' && (

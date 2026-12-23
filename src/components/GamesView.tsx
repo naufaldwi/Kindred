@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Camera,
   Coffee,
@@ -27,16 +27,60 @@ import {
   type CellMark,
   type MemoryCard,
 } from '../utils/rules';
+import {
+  mapSeatWinnerToRoomOutcome,
+  resolveGamePlayers,
+  type GamePlayMode,
+} from '../utils/duoGames';
 import { playChime, playTone, playWin } from '../utils/sound';
 import { MonopolyGame, SnakesAndLaddersGame } from './BoardGames';
+import { OnlineGameLobby, useOnlineGameSession } from './OnlineGameLobby';
 import { UnoGame } from './UnoGame';
 
 interface GamesViewProps {
   room: CoupleRoom;
+  myRole: 'a' | 'b';
+  userId: string | null;
+  isDemo: boolean;
   lang: LanguageCode;
   t: TranslationDict;
   scores: Record<GameId, GameScore>;
+  onRecordOutcome: (
+    gameId: GameId,
+    outcome: 'a' | 'b' | 'draw' | 'bot',
+    bestMoves?: number
+  ) => void;
   onUpdateScore: (gameId: GameId, patch: Partial<GameScore>) => void;
+}
+
+interface OnlineTttState {
+  board: CellMark[];
+  turn: 'A' | 'B';
+  winner: 'A' | 'B' | 'draw' | null;
+}
+
+interface OnlineMemoryState {
+  deck: MemoryCard[];
+  flippedUids: string[];
+  moves: number;
+  turn: 'A' | 'B';
+  pairs: { A: number; B: number };
+  winner: 'A' | 'B' | 'draw' | null;
+}
+
+function createInitialTttState(): OnlineTttState {
+  return { board: Array(9).fill(null), turn: 'A', winner: null };
+}
+
+function createInitialMemoryState(): OnlineMemoryState {
+  return {
+    deck: createMemoryDeck(),
+    flippedUids: [],
+    moves: 0,
+    turn: 'A',
+    pairs: { A: 0, B: 0 },
+    winner: null,
+  };
 }
 
 function MemorySymbolIcon({ symbol }: { symbol: string }) {
@@ -51,17 +95,28 @@ function MemorySymbolIcon({ symbol }: { symbol: string }) {
   }
 }
 
-export function GamesView({ room, lang, t, scores, onUpdateScore }: GamesViewProps) {
+export function GamesView({
+  room,
+  myRole,
+  userId,
+  isDemo,
+  lang,
+  t,
+  scores,
+  onRecordOutcome,
+  onUpdateScore,
+}: GamesViewProps) {
   const nameA = room.partnerAName || 'A';
   const nameB = room.partnerBName || t.waitingForPartner;
+  const myDisplayName = myRole === 'a' ? nameA : nameB;
 
   const GAME_TABS: ReadonlyArray<{ id: GameId; label: string; subtitle: string }> = [
     { id: 'uno', label: t.gameUno, subtitle: t.gameUnoSub },
     { id: 'monopoly', label: t.gameMonopoly, subtitle: t.gameMonopolySub },
     { id: 'snakes', label: t.gameSnakes, subtitle: t.gameSnakesSub },
-    { id: 'would-you-rather', label: t.gameWyr, subtitle: t.gameWyrSub },
-    { id: 'memory-match', label: t.gameMemory, subtitle: t.gameMemorySub },
     { id: 'tic-tac-toe', label: t.gameTtt, subtitle: t.gameTttSub },
+    { id: 'memory-match', label: t.gameMemory, subtitle: t.gameMemorySub },
+    { id: 'would-you-rather', label: t.gameWyr, subtitle: t.gameWyrSub },
     { id: 'question-deck', label: t.gameQuestions, subtitle: t.gameQuestionsSub },
   ];
 
@@ -103,126 +158,279 @@ export function GamesView({ room, lang, t, scores, onUpdateScore }: GamesViewPro
     setWyrIndex((i) => (i + 1) % wyrPrompts.length);
   };
 
-  // --- Memory Match state ---
-  const [deck, setDeck] = useState<MemoryCard[]>(() => createMemoryDeck());
-  const [flippedUids, setFlippedUids] = useState<string[]>([]);
-  const [moves, setMoves] = useState(0);
-  const [mmTurn, setMmTurn] = useState<'A' | 'B'>('A');
-  const [mmPairs, setMmPairs] = useState({ A: 0, B: 0 });
+  // --- Memory Match state (online 2-device + local) ---
+  const [mmMode, setMmMode] = useState<'online' | 'local'>('online');
+  const [mmLocal, setMmLocal] = useState<OnlineMemoryState>(() => createInitialMemoryState());
+  const [mmLocalRound, setMmLocalRound] = useState(1);
   const [mmBusy, setMmBusy] = useState(false);
+  const mmRecordedRef = useRef('');
+  const mmSoundRef = useRef('');
 
-  const mmComplete = deck.every((c) => c.matched);
+  const mmOnline = useOnlineGameSession<OnlineMemoryState>({
+    gameId: 'memory-match',
+    active: activeGame === 'memory-match' && mmMode === 'online',
+    userId,
+    myName: myDisplayName,
+    myRole,
+    isDemo,
+    t,
+  });
+
+  const mmState = mmMode === 'online' && mmOnline.session ? mmOnline.session.state : mmLocal;
+  const mmPlayers = resolveGamePlayers({
+    room,
+    myRole,
+    mode: mmMode,
+    botName: t.botName,
+    waitingLabel: t.waitingForPartner,
+    onlineHostName: mmOnline.session?.hostName,
+    onlineGuestName: mmOnline.session?.guestName,
+  });
+  const mmComplete = mmState.deck.every((c) => c.matched);
+
+  useEffect(() => {
+    if (!mmState.winner) return;
+    const key =
+      mmMode === 'online'
+        ? mmOnline.session
+          ? `online:${mmOnline.session.code}:${mmOnline.session.moveNonce}`
+          : ''
+        : `local:${mmLocalRound}`;
+    if (!key) return;
+    if (mmSoundRef.current !== key) {
+      mmSoundRef.current = key;
+      playWin(soundOn);
+    }
+    if (mmRecordedRef.current === key) return;
+    if (mmMode === 'online' && mmOnline.mySeat !== 'A') return;
+    mmRecordedRef.current = key;
+    onRecordOutcome(
+      'memory-match',
+      mapSeatWinnerToRoomOutcome({
+        seatWinner: mmState.winner,
+        mode: mmMode,
+        myRole,
+        hostRole: mmOnline.session?.hostRole,
+        guestRole: mmOnline.session?.guestRole,
+      }),
+      mmState.moves
+    );
+  }, [mmState.winner, mmState.moves, mmMode, mmOnline.session, mmOnline.mySeat, mmLocalRound, myRole, onRecordOutcome, soundOn]);
+
+  const commitMemory = (next: OnlineMemoryState) => {
+    if (mmMode === 'online') {
+      void mmOnline.commitState({
+        status: next.winner ? 'finished' : 'playing',
+        turn: next.turn,
+        winner: next.winner,
+        state: next,
+      });
+    } else {
+      setMmLocal(next);
+    }
+  };
+
+  const mmIsMyTurn =
+    mmMode === 'online'
+      ? mmOnline.isMyTurn && !mmState.winner
+      : !mmState.winner;
 
   const handleFlipCard = (uid: string) => {
-    if (mmBusy) return;
-    const card = deck.find((c) => c.uid === uid);
+    if (mmBusy || !mmIsMyTurn || mmState.flippedUids.length >= 2) return;
+    const card = mmState.deck.find((c) => c.uid === uid);
     if (!card || card.flipped || card.matched) return;
 
     playTone(392, 70, 'triangle', 0.04, soundOn);
-    const updated = deck.map((c) => (c.uid === uid ? { ...c, flipped: true } : c));
-    const nextFlipped = [...flippedUids, uid];
-    setDeck(updated);
-    setFlippedUids(nextFlipped);
+    const updated = mmState.deck.map((c) => (c.uid === uid ? { ...c, flipped: true } : c));
+    const nextFlipped = [...mmState.flippedUids, uid];
 
-    if (nextFlipped.length === 2) {
-      const [firstId, secondId] = nextFlipped;
-      const c1 = updated.find((c) => c.uid === firstId)!;
-      const c2 = updated.find((c) => c.uid === secondId)!;
-      const nextMoves = moves + 1;
-      setMoves(nextMoves);
+    if (nextFlipped.length < 2) {
+      commitMemory({ ...mmState, deck: updated, flippedUids: nextFlipped });
+      return;
+    }
 
-      if (c1.pairId === c2.pairId) {
-        playChime(soundOn);
-        const matchedDeck = updated.map((c) =>
-          c.uid === firstId || c.uid === secondId ? { ...c, matched: true } : c
+    const [firstId, secondId] = nextFlipped;
+    const c1 = updated.find((c) => c.uid === firstId)!;
+    const c2 = updated.find((c) => c.uid === secondId)!;
+    const nextMoves = mmState.moves + 1;
+
+    if (c1.pairId === c2.pairId) {
+      playChime(soundOn);
+      const matchedDeck = updated.map((c) =>
+        c.uid === firstId || c.uid === secondId ? { ...c, matched: true } : c
+      );
+      const nextPairs = { ...mmState.pairs, [mmState.turn]: mmState.pairs[mmState.turn] + 1 };
+      const done = matchedDeck.every((c) => c.matched);
+      const winner: OnlineMemoryState['winner'] = done
+        ? nextPairs.A > nextPairs.B
+          ? 'A'
+          : nextPairs.B > nextPairs.A
+          ? 'B'
+          : 'draw'
+        : null;
+      commitMemory({
+        deck: matchedDeck,
+        flippedUids: [],
+        moves: nextMoves,
+        turn: mmState.turn,
+        pairs: nextPairs,
+        winner,
+      });
+    } else {
+      const revealState: OnlineMemoryState = {
+        ...mmState,
+        deck: updated,
+        flippedUids: nextFlipped,
+        moves: nextMoves,
+      };
+      commitMemory(revealState);
+      setMmBusy(true);
+      window.setTimeout(() => {
+        const nextTurn: 'A' | 'B' = mmState.turn === 'A' ? 'B' : 'A';
+        const resetDeck = updated.map((c) =>
+          c.uid === firstId || c.uid === secondId ? { ...c, flipped: false } : c
         );
-        const nextPairs = { ...mmPairs, [mmTurn]: mmPairs[mmTurn] + 1 };
-        setDeck(matchedDeck);
-        setMmPairs(nextPairs);
-        setFlippedUids([]);
-
-        if (matchedDeck.every((c) => c.matched)) {
-          playWin(soundOn);
-          const cur = scores['memory-match'];
-          const winnerA = nextPairs.A > nextPairs.B ? 1 : 0;
-          const winnerB = nextPairs.B > nextPairs.A ? 1 : 0;
-          const draw = nextPairs.A === nextPairs.B ? 1 : 0;
-          onUpdateScore('memory-match', {
-            partnerAWins: cur.partnerAWins + winnerA,
-            partnerBWins: cur.partnerBWins + winnerB,
-            drawsOrMatches: cur.drawsOrMatches + draw,
-            bestMoves: cur.bestMoves === 0 ? nextMoves : Math.min(cur.bestMoves, nextMoves),
-            roundsPlayed: cur.roundsPlayed + 1,
-          });
-        }
-      } else {
-        setMmBusy(true);
-        window.setTimeout(() => {
-          setDeck((prev) =>
-            prev.map((c) => (c.uid === firstId || c.uid === secondId ? { ...c, flipped: false } : c))
-          );
-          setFlippedUids([]);
-          setMmTurn((curTurn) => (curTurn === 'A' ? 'B' : 'A'));
-          setMmBusy(false);
-        }, 680);
-      }
+        commitMemory({
+          ...revealState,
+          deck: resetDeck,
+          flippedUids: [],
+          turn: nextTurn,
+        });
+        setMmBusy(false);
+      }, 700);
     }
   };
 
   const resetMemoryMatch = () => {
-    setDeck(createMemoryDeck());
-    setFlippedUids([]);
-    setMoves(0);
-    setMmPairs({ A: 0, B: 0 });
-    setMmTurn('A');
     setMmBusy(false);
-  };
-
-  // --- Tic-Tac-Toe state ---
-  const [board, setBoard] = useState<CellMark[]>(() => Array(9).fill(null));
-  const [tttTurn, setTttTurn] = useState<'A' | 'B'>('A');
-  const [tttMode, setTttMode] = useState<'pvp' | 'bot'>('bot');
-  const tttResult = evaluateTicTacToe(board);
-
-  const commitBoardMove = (idx: number, player: 'A' | 'B', currentBoard: CellMark[]) => {
-    const next = [...currentBoard];
-    next[idx] = player;
-    setBoard(next);
-    playTone(player === 'A' ? 523 : 392, 85, 'sine', 0.05, soundOn);
-    const res = evaluateTicTacToe(next);
-    if (res.winner) {
-      playWin(soundOn);
-      const cur = scores['tic-tac-toe'];
-      onUpdateScore('tic-tac-toe', {
-        partnerAWins: cur.partnerAWins + (res.winner === 'A' ? 1 : 0),
-        partnerBWins: cur.partnerBWins + (res.winner === 'B' ? 1 : 0),
-        drawsOrMatches: cur.drawsOrMatches + (res.winner === 'draw' ? 1 : 0),
-        roundsPlayed: cur.roundsPlayed + 1,
+    if (mmMode === 'online') {
+      if (!mmOnline.session) return;
+      void mmOnline.commitState({
+        status: mmOnline.connected ? 'playing' : 'waiting',
+        turn: 'A',
+        winner: null,
+        state: createInitialMemoryState(),
       });
     } else {
-      setTttTurn(player === 'A' ? 'B' : 'A');
+      setMmLocal(createInitialMemoryState());
+      setMmLocalRound((r) => r + 1);
+    }
+  };
+
+  // --- Tic-Tac-Toe state (online 2-device + bot + local) ---
+  const [tttMode, setTttMode] = useState<GamePlayMode>('online');
+  const [tttLocal, setTttLocal] = useState<OnlineTttState>(() => createInitialTttState());
+  const [tttLocalRound, setTttLocalRound] = useState(1);
+  const tttRecordedRef = useRef('');
+  const tttSoundRef = useRef('');
+
+  const tttOnline = useOnlineGameSession<OnlineTttState>({
+    gameId: 'tic-tac-toe',
+    active: activeGame === 'tic-tac-toe' && tttMode === 'online',
+    userId,
+    myName: myDisplayName,
+    myRole,
+    isDemo,
+    t,
+  });
+
+  const tttState = tttMode === 'online' && tttOnline.session ? tttOnline.session.state : tttLocal;
+  const tttResult = evaluateTicTacToe(tttState.board);
+  const tttPlayers = resolveGamePlayers({
+    room,
+    myRole,
+    mode: tttMode,
+    botName: t.botName,
+    waitingLabel: t.waitingForPartner,
+    onlineHostName: tttOnline.session?.hostName,
+    onlineGuestName: tttOnline.session?.guestName,
+  });
+
+  useEffect(() => {
+    if (!tttResult.winner) return;
+    const key =
+      tttMode === 'online'
+        ? tttOnline.session
+          ? `online:${tttOnline.session.code}:${tttOnline.session.moveNonce}`
+          : ''
+        : `local:${tttMode}:${tttLocalRound}`;
+    if (!key) return;
+    if (tttSoundRef.current !== key) {
+      tttSoundRef.current = key;
+      playWin(soundOn);
+    }
+    if (tttRecordedRef.current === key) return;
+    if (tttMode === 'online' && tttOnline.mySeat !== 'A') return;
+    tttRecordedRef.current = key;
+    onRecordOutcome(
+      'tic-tac-toe',
+      mapSeatWinnerToRoomOutcome({
+        seatWinner: tttResult.winner,
+        mode: tttMode,
+        myRole,
+        hostRole: tttOnline.session?.hostRole,
+        guestRole: tttOnline.session?.guestRole,
+      })
+    );
+  }, [tttResult.winner, tttMode, tttOnline.session, tttOnline.mySeat, tttLocalRound, myRole, onRecordOutcome, soundOn]);
+
+  const commitBoardMove = (idx: number, player: 'A' | 'B', currentBoard: CellMark[]) => {
+    const nextBoard = [...currentBoard];
+    nextBoard[idx] = player;
+    playTone(player === 'A' ? 523 : 392, 85, 'sine', 0.05, soundOn);
+    const res = evaluateTicTacToe(nextBoard);
+    const nextState: OnlineTttState = {
+      board: nextBoard,
+      turn: res.winner ? player : player === 'A' ? 'B' : 'A',
+      winner: res.winner,
+    };
+    if (tttMode === 'online') {
+      void tttOnline.commitState({
+        status: res.winner ? 'finished' : 'playing',
+        turn: nextState.turn,
+        winner: res.winner,
+        state: nextState,
+      });
+    } else {
+      setTttLocal(nextState);
     }
   };
 
   useEffect(() => {
-    if (activeGame !== 'tic-tac-toe' || tttMode !== 'bot' || tttTurn !== 'B' || tttResult.winner) return;
+    if (activeGame !== 'tic-tac-toe' || tttMode !== 'bot' || tttLocal.turn !== 'B' || tttResult.winner) return;
     const timer = window.setTimeout(() => {
-      const move = chooseBotMove(board);
-      if (move >= 0) commitBoardMove(move, 'B', board);
+      const move = chooseBotMove(tttLocal.board);
+      if (move >= 0) commitBoardMove(move, 'B', tttLocal.board);
     }, 450);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeGame, tttMode, tttTurn, tttResult.winner, board]);
+  }, [activeGame, tttMode, tttLocal.turn, tttResult.winner, tttLocal.board]);
+
+  const tttIsMyTurn =
+    tttMode === 'online'
+      ? tttOnline.isMyTurn && !tttResult.winner
+      : tttMode === 'bot'
+      ? !tttResult.winner && tttState.turn === 'A'
+      : !tttResult.winner;
 
   const handleTttClick = (idx: number) => {
-    if (board[idx] || tttResult.winner) return;
-    if (tttMode === 'bot' && tttTurn === 'B') return;
-    commitBoardMove(idx, tttTurn, board);
+    if (tttState.board[idx] || !tttIsMyTurn) return;
+    commitBoardMove(idx, tttState.turn, tttState.board);
   };
 
   const resetTtt = () => {
-    setBoard(Array(9).fill(null));
-    setTttTurn('A');
+    if (tttMode === 'online') {
+      if (!tttOnline.session) return;
+      void tttOnline.commitState({
+        status: tttOnline.connected ? 'playing' : 'waiting',
+        turn: 'A',
+        winner: null,
+        state: createInitialTttState(),
+      });
+    } else {
+      setTttLocal(createInitialTttState());
+      setTttLocalRound((r) => r + 1);
+    }
   };
 
   // --- Question Deck state ---
@@ -258,16 +466,9 @@ export function GamesView({ room, lang, t, scores, onUpdateScore }: GamesViewPro
     }
   };
 
-  const recordBoardWin = (gid: 'monopoly' | 'snakes' | 'uno', winner: 'A' | 'B') => {
-    const cur = scores[gid];
-    onUpdateScore(gid, {
-      partnerAWins: cur.partnerAWins + (winner === 'A' ? 1 : 0),
-      partnerBWins: cur.partnerBWins + (winner === 'B' ? 1 : 0),
-      roundsPlayed: cur.roundsPlayed + 1,
-    });
-  };
-
   const currentTabMeta = GAME_TABS.find((gt) => gt.id === activeGame)!;
+  const showMmBoard = mmMode !== 'online' || (Boolean(mmOnline.session) && mmOnline.connected);
+  const showTttBoard = tttMode !== 'online' || (Boolean(tttOnline.session) && tttOnline.connected);
 
   return (
     <div className="space-y-8 animate-settle">
@@ -317,28 +518,228 @@ export function GamesView({ room, lang, t, scores, onUpdateScore }: GamesViewPro
           {activeGame === 'uno' && (
             <UnoGame
               room={room}
+              myRole={myRole}
+              userId={userId}
+              isDemo={isDemo}
               t={t}
               soundOn={soundOn}
-              onWin={(winner) => recordBoardWin('uno', winner)}
+              onRecordOutcome={(outcome) => onRecordOutcome('uno', outcome)}
             />
           )}
 
           {activeGame === 'monopoly' && (
             <MonopolyGame
               room={room}
+              myRole={myRole}
+              userId={userId}
+              isDemo={isDemo}
               t={t}
               soundOn={soundOn}
-              onWin={recordBoardWin}
+              onRecordOutcome={(gid, outcome) => onRecordOutcome(gid, outcome)}
             />
           )}
 
           {activeGame === 'snakes' && (
             <SnakesAndLaddersGame
               room={room}
+              myRole={myRole}
+              userId={userId}
+              isDemo={isDemo}
               t={t}
               soundOn={soundOn}
-              onWin={recordBoardWin}
+              onRecordOutcome={(gid, outcome) => onRecordOutcome(gid, outcome)}
             />
+          )}
+
+          {activeGame === 'tic-tac-toe' && (
+            <div className="space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-1 p-1 bg-[#f7f7f5] rounded-lg">
+                  {(
+                    [
+                      ['online', t.onlineMode],
+                      ['bot', t.vsBot],
+                      ['local', t.passAndPlayMode],
+                    ] as const
+                  ).map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => {
+                        setTttMode(id);
+                        if (id !== 'online') {
+                          setTttLocal(createInitialTttState());
+                          setTttLocalRound((r) => r + 1);
+                        }
+                      }}
+                      className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer whitespace-nowrap ${
+                        tttMode === id ? 'bg-white text-[#1c1c1a] shadow-xs' : 'text-[#5c5b57] hover:text-[#1c1c1a]'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+
+                {showTttBoard && (
+                  <div className="text-sm font-medium text-[#1c1c1a]">
+                    {tttResult.winner === 'draw'
+                      ? t.friendlyDraw
+                      : tttResult.winner === 'A'
+                      ? `${tttPlayers.seatAName} ${t.winsLabel}!`
+                      : tttResult.winner === 'B'
+                      ? `${tttPlayers.seatBName} ${t.winsLabel}!`
+                      : `${t.turnLabel}: ${tttState.turn === 'A' ? tttPlayers.seatAName : tttPlayers.seatBName}`}
+                  </div>
+                )}
+              </div>
+
+              {tttMode === 'online' && (
+                <OnlineGameLobby
+                  controller={tttOnline}
+                  isDemo={isDemo}
+                  t={t}
+                  onCreateInitialState={() => createInitialTttState()}
+                />
+              )}
+
+              {showTttBoard && (
+                <>
+                  <div className="max-w-[340px] mx-auto grid grid-cols-3 gap-3" data-testid="tictactoe-board">
+                    {tttState.board.map((cell, idx) => {
+                      const isWinCell = tttResult.line?.includes(idx);
+                      return (
+                        <button
+                          key={idx}
+                          type="button"
+                          disabled={!tttIsMyTurn || Boolean(cell)}
+                          onClick={() => handleTttClick(idx)}
+                          aria-label={`${idx + 1}`}
+                          className={`aspect-square rounded-xl border flex items-center justify-center transition-colors ${
+                            isWinCell
+                              ? 'bg-[#fff1f2] border-[#be123c]'
+                              : 'bg-[#f7f7f5] border-[#e4e3dd] hover:border-[#1c1c1a]'
+                          } ${tttIsMyTurn && !cell ? 'cursor-pointer' : 'cursor-default'}`}
+                        >
+                          {cell === 'A' && <Heart className="w-9 h-9 text-[#be123c] fill-[#be123c]" />}
+                          {cell === 'B' && <Star className="w-9 h-9 text-[#1c1c1a] fill-[#1c1c1a]" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex justify-center">
+                    <button
+                      type="button"
+                      onClick={resetTtt}
+                      className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-[#1c1c1a] border border-[#e4e3dd] rounded-lg hover:bg-[#f7f7f5] cursor-pointer"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      {tttMode === 'online' ? t.onlineRematch : t.playAgain}
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
+          {activeGame === 'memory-match' && (
+            <div className="space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-1 p-1 bg-[#f7f7f5] rounded-lg">
+                  <button
+                    type="button"
+                    onClick={() => setMmMode('online')}
+                    className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer whitespace-nowrap ${
+                      mmMode === 'online' ? 'bg-white text-[#1c1c1a] shadow-xs' : 'text-[#5c5b57]'
+                    }`}
+                  >
+                    {t.onlineMode}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMmMode('local');
+                      setMmLocal(createInitialMemoryState());
+                      setMmLocalRound((r) => r + 1);
+                    }}
+                    className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer whitespace-nowrap ${
+                      mmMode === 'local' ? 'bg-white text-[#1c1c1a] shadow-xs' : 'text-[#5c5b57]'
+                    }`}
+                  >
+                    {t.passAndPlayMode}
+                  </button>
+                </div>
+
+                {showMmBoard && (
+                  <div className="flex flex-wrap items-center gap-3 text-xs text-[#5c5b57] font-mono tabular-nums">
+                    <span className="font-sans text-sm font-medium text-[#1c1c1a]">
+                      {mmComplete
+                        ? mmState.pairs.A === mmState.pairs.B
+                          ? t.tieGame
+                          : `${mmState.pairs.A > mmState.pairs.B ? mmPlayers.seatAName : mmPlayers.seatBName} ${t.winsLabel} ${Math.max(mmState.pairs.A, mmState.pairs.B)}–${Math.min(mmState.pairs.A, mmState.pairs.B)}`
+                        : `${t.turnLabel}: ${mmState.turn === 'A' ? mmPlayers.seatAName : mmPlayers.seatBName}`}
+                    </span>
+                    <span>{t.movesLabel}: {mmState.moves}</span>
+                    <span>
+                      {mmPlayers.seatAName}: {mmState.pairs.A} · {mmPlayers.seatBName}: {mmState.pairs.B}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={resetMemoryMatch}
+                      className="inline-flex items-center gap-1.5 font-sans text-xs font-medium text-[#1c1c1a] hover:text-[#be123c] cursor-pointer"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      {mmMode === 'online' ? t.onlineRematch : t.restart}
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {mmMode === 'online' && (
+                <OnlineGameLobby
+                  controller={mmOnline}
+                  isDemo={isDemo}
+                  t={t}
+                  onCreateInitialState={() => createInitialMemoryState()}
+                />
+              )}
+
+              {showMmBoard && (
+                <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
+                  {mmState.deck.map((card) => {
+                    const showFace = card.flipped || card.matched;
+                    const localizedLabel =
+                      t.memoryLabels[card.symbol as keyof TranslationDict['memoryLabels']] || card.label;
+                    return (
+                      <button
+                        key={card.uid}
+                        type="button"
+                        disabled={!mmIsMyTurn || mmBusy || showFace}
+                        onClick={() => handleFlipCard(card.uid)}
+                        aria-label={showFace ? localizedLabel : t.gameMemory}
+                        className={`h-24 sm:h-28 rounded-xl border transition-all flex flex-col items-center justify-center gap-1.5 ${
+                          card.matched
+                            ? 'bg-[#f0f5e8] border-[#3f6212]/40'
+                            : showFace
+                            ? 'bg-white border-[#1c1c1a]'
+                            : 'bg-[#f7f7f5] border-[#e4e3dd] hover:border-[#1c1c1a]'
+                        } ${mmIsMyTurn && !mmBusy && !showFace ? 'cursor-pointer' : 'cursor-default'}`}
+                      >
+                        {showFace ? (
+                          <>
+                            <MemorySymbolIcon symbol={card.symbol} />
+                            <span className="text-[11px] font-medium text-[#5c5b57]">{localizedLabel}</span>
+                          </>
+                        ) : (
+                          <Heart className="w-4 h-4 text-[#b5b3ab]" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           )}
 
           {activeGame === 'would-you-rather' && (
@@ -417,141 +818,6 @@ export function GamesView({ room, lang, t, scores, onUpdateScore }: GamesViewPro
                   className="px-4 py-2 text-sm font-medium text-white bg-[#1c1c1a] rounded-lg hover:bg-[#33332f] transition-colors cursor-pointer"
                 >
                   {t.wyrNextPrompt}
-                </button>
-              </div>
-            </div>
-          )}
-
-          {activeGame === 'memory-match' && (
-            <div className="space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="text-sm font-medium text-[#1c1c1a]">
-                  {mmComplete
-                    ? mmPairs.A === mmPairs.B
-                      ? t.tieGame
-                      : `${mmPairs.A > mmPairs.B ? nameA : nameB} ${t.winsLabel} ${Math.max(mmPairs.A, mmPairs.B)}–${Math.min(mmPairs.A, mmPairs.B)}`
-                    : `${t.turnLabel}: ${mmTurn === 'A' ? nameA : nameB}`}
-                </div>
-                <div className="flex items-center gap-4 text-xs text-[#5c5b57] font-mono tabular-nums">
-                  <span>{t.movesLabel}: {moves}</span>
-                  <span>
-                    {nameA}: {mmPairs.A} · {nameB}: {mmPairs.B}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={resetMemoryMatch}
-                    className="inline-flex items-center gap-1.5 font-sans text-xs font-medium text-[#1c1c1a] hover:text-[#be123c] cursor-pointer"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    {t.restart}
-                  </button>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
-                {deck.map((card) => {
-                  const showFace = card.flipped || card.matched;
-                  const localizedLabel = t.memoryLabels[card.symbol as keyof TranslationDict['memoryLabels']] || card.label;
-                  return (
-                    <button
-                      key={card.uid}
-                      type="button"
-                      onClick={() => handleFlipCard(card.uid)}
-                      aria-label={showFace ? localizedLabel : t.gameMemory}
-                      className={`h-24 sm:h-28 rounded-xl border transition-all flex flex-col items-center justify-center gap-1.5 cursor-pointer ${
-                        card.matched
-                          ? 'bg-[#f0f5e8] border-[#3f6212]/40'
-                          : showFace
-                          ? 'bg-white border-[#1c1c1a]'
-                          : 'bg-[#f7f7f5] border-[#e4e3dd] hover:border-[#1c1c1a]'
-                      }`}
-                    >
-                      {showFace ? (
-                        <>
-                          <MemorySymbolIcon symbol={card.symbol} />
-                          <span className="text-[11px] font-medium text-[#5c5b57]">{localizedLabel}</span>
-                        </>
-                      ) : (
-                        <Heart className="w-4 h-4 text-[#b5b3ab]" />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {activeGame === 'tic-tac-toe' && (
-            <div className="space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-1 p-1 bg-[#f7f7f5] rounded-lg">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setTttMode('pvp');
-                      resetTtt();
-                    }}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer ${
-                      tttMode === 'pvp' ? 'bg-white text-[#1c1c1a] shadow-xs' : 'text-[#5c5b57]'
-                    }`}
-                  >
-                    {t.twoPlayers}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setTttMode('bot');
-                      resetTtt();
-                    }}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer ${
-                      tttMode === 'bot' ? 'bg-white text-[#1c1c1a] shadow-xs' : 'text-[#5c5b57]'
-                    }`}
-                  >
-                    {t.vsBot}
-                  </button>
-                </div>
-
-                <div className="text-sm font-medium text-[#1c1c1a]">
-                  {tttResult.winner === 'draw'
-                    ? t.friendlyDraw
-                    : tttResult.winner === 'A'
-                    ? `${nameA} ${t.winsLabel}!`
-                    : tttResult.winner === 'B'
-                    ? `${tttMode === 'bot' ? t.botName : nameB} ${t.winsLabel}!`
-                    : `${t.turnLabel}: ${tttTurn === 'A' ? nameA : tttMode === 'bot' ? t.botName : nameB}`}
-                </div>
-              </div>
-
-              <div className="max-w-[340px] mx-auto grid grid-cols-3 gap-3" data-testid="tictactoe-board">
-                {board.map((cell, idx) => {
-                  const isWinCell = tttResult.line?.includes(idx);
-                  return (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => handleTttClick(idx)}
-                      aria-label={`${idx + 1}`}
-                      className={`aspect-square rounded-xl border flex items-center justify-center transition-colors cursor-pointer ${
-                        isWinCell
-                          ? 'bg-[#fff1f2] border-[#be123c]'
-                          : 'bg-[#f7f7f5] border-[#e4e3dd] hover:border-[#1c1c1a]'
-                      }`}
-                    >
-                      {cell === 'A' && <Heart className="w-9 h-9 text-[#be123c] fill-[#be123c]" />}
-                      {cell === 'B' && <Star className="w-9 h-9 text-[#1c1c1a] fill-[#1c1c1a]" />}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="flex justify-center">
-                <button
-                  type="button"
-                  onClick={resetTtt}
-                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-[#1c1c1a] border border-[#e4e3dd] rounded-lg hover:bg-[#f7f7f5] cursor-pointer"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  {t.playAgain}
                 </button>
               </div>
             </div>
@@ -642,15 +908,21 @@ export function GamesView({ room, lang, t, scores, onUpdateScore }: GamesViewPro
               </dd>
             </div>
             <div className="py-3 flex items-baseline justify-between">
-              <dt className="text-[#5c5b57]">{t.gameWyr}</dt>
+              <dt className="text-[#5c5b57]">{t.gameTtt}</dt>
               <dd className="font-mono font-medium text-[#1c1c1a] tabular-nums">
-                {scores['would-you-rather'].drawsOrMatches} / {scores['would-you-rather'].roundsPlayed}
+                {scores['tic-tac-toe'].partnerAWins}–{scores['tic-tac-toe'].partnerBWins}
               </dd>
             </div>
             <div className="py-3 flex items-baseline justify-between">
               <dt className="text-[#5c5b57]">{t.gameMemory}</dt>
               <dd className="font-mono font-medium text-[#1c1c1a] tabular-nums">
                 {scores['memory-match'].bestMoves || '—'}
+              </dd>
+            </div>
+            <div className="py-3 flex items-baseline justify-between">
+              <dt className="text-[#5c5b57]">{t.gameWyr}</dt>
+              <dd className="font-mono font-medium text-[#1c1c1a] tabular-nums">
+                {scores['would-you-rather'].drawsOrMatches} / {scores['would-you-rather'].roundsPlayed}
               </dd>
             </div>
             <div className="py-3 flex items-baseline justify-between">
